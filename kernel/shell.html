@@ -1,0 +1,157 @@
+<!DOCTYPE html>
+<html lang="th" data-theme="paper">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>__PAGE_TITLE__</title>
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='8' fill='%231e4e68'/%3E%3Ctext x='16' y='21' text-anchor='middle' font-size='14' font-family='monospace' fill='%23ffffff'%3ENH%3C/text%3E%3C/svg%3E">
+  <style>
+/* __THEME_CSS__ */
+  </style>
+</head>
+<body>
+  <div class="app-shell">
+    <header class="topbar">
+      <div class="brand">
+        <div class="brand-mark" id="brandMark" aria-hidden="true">NH</div>
+        <div>
+          <h1 class="brand-title" id="brandTitle">Enterprise Harness</h1>
+          <div class="brand-sub" id="brandSub">100% Offline Neuro-Symbolic Decision Aid</div>
+        </div>
+      </div>
+      <div class="topbar-actions">
+        <span class="badge" id="topbarAuditPill">v0.0.0</span>
+        <button type="button" class="btn btn-danger-ghost" id="btnClearSession" title="ล้างข้อมูลทั้งหมดในหน่วยความจำทันที">🧹 Clear Session</button>
+        <button type="button" class="btn" id="btnPrint" title="พิมพ์ใบสรุปหน้าเดียว">🖨 Print</button>
+        <button type="button" class="btn" id="btnTheme" aria-pressed="false" title="สลับธีม Paper / Slate-Ink">◐ Paper</button>
+      </div>
+    </header>
+
+    <div class="epistemic-banner" id="epistemicBanner">
+      <div>
+        <strong>Human Sovereign Boundary:</strong>
+        <span id="epistemicNoticeText">เครื่องมือช่วยคัดกรองและสะท้อนคิด — ไม่ใช่เอกสารอนุมัติแทนผู้มีอำนาจ</span>
+      </div>
+      <span class="badge badge-ok" id="sessionModeBadge">Session-Only RAM (0 localStorage)</span>
+    </div>
+
+    <main class="main-grid">
+      <!-- LEFT: DETERMINISTIC INPUTS -->
+      <section class="card" aria-label="Inputs">
+        <div class="card-head">
+          <div>
+            <h2 class="card-title">1. ข้อมูลนำเข้า (Deterministic Inputs)</h2>
+            <p class="card-sub">คำนวณในเบราว์เซอร์ 100% · ไม่ส่งข้อมูลออกนอกเครื่อง</p>
+          </div>
+          <span class="badge">Zero-Leak</span>
+        </div>
+        <div class="preset-bar" id="presetBar"></div>
+        <form class="form-stack" id="harnessForm" novalidate></form>
+      </section>
+
+      <!-- RIGHT: SYMBOLIC BRAIN OUTPUTS -->
+      <div class="stack">
+        <section class="card" aria-label="Readiness Assessment">
+          <div class="card-head">
+            <div>
+              <h2 class="card-title">2. มาตรวัดความพร้อม 4 แกน (Readiness Scale 1–5)</h2>
+              <p class="card-sub">Symbolic Brain · คำนวณแบบถ่วงน้ำหนักเท่ากัน + Hard-Stop Gate</p>
+            </div>
+            <span class="badge badge-calc">[DETERMINISTIC CALC]</span>
+          </div>
+          <div id="readinessMount"></div>
+        </section>
+
+        <section class="card" aria-label="Metrics and Interference Rules">
+          <div class="card-head">
+            <div>
+              <h2 class="card-title">3. ตัวเลขคำนวณและสัญญาณปะทะ (Pre-computed Hints)</h2>
+              <p class="card-sub">แยกชั้นความน่าเชื่อถือระหว่างกฎแข็ง [SOP / HARD GATE] และข้อสะท้อนคิด [HEURISTIC]</p>
+            </div>
+          </div>
+          <div class="metrics-grid" id="metricsMount"></div>
+          <div class="rules-list" id="rulesMount"></div>
+        </section>
+
+        <section class="card hidden" id="svgPanel" aria-label="Visual Diagrams">
+          <div class="card-head">
+            <div>
+              <h2 class="card-title">4. แผนภาพประกอบการตัดสินใจ (Inline SVG)</h2>
+              <p class="card-sub">สร้างแบบ Procedural 100% Offline ไม่พึ่ง Chart Library ภายนอก</p>
+            </div>
+          </div>
+          <div class="svg-grid" id="svgSlotsMount"></div>
+        </section>
+      </div>
+    </main>
+
+    <!-- FULL-WIDTH AI CONTEXT CONSOLE -->
+    <section class="console-card" aria-label="AI Context Console">
+      <div class="console-head">
+        <div>
+          <h2 class="console-title">⟡ AI Context Console (Context Bridge)</h2>
+          <p class="console-sub">Lens, Not Cage (≤4 Rules) &middot; Frame &rarr; Warn &rarr; Yield &middot; คัดลอกไปวางใน LLM ขององค์กรหรือส่วนตัว</p>
+        </div>
+        <span class="char-meta" id="promptCharMeta">0 chars</span>
+      </div>
+
+      <div class="console-toolbar">
+        <div class="persona-tabs" id="personaTabs" role="tablist" aria-label="เลือกมุมมอง Persona"></div>
+        <div class="host-tabs" id="hostTabs" role="group" aria-label="เลือกรูปแบบโฮสต์ LLM">
+          <button type="button" class="c-tab active" data-host="general" aria-pressed="true">🌐 General LLM</button>
+          <button type="button" class="c-tab" data-host="copilot" aria-pressed="false">🏢 M365 Copilot</button>
+        </div>
+      </div>
+
+      <div class="dlp-bar">
+        <label class="dlp-toggle" for="chkAutoMask">
+          <input type="checkbox" id="chkAutoMask" checked>
+          <span>🛡 Auto-Mask ข้อมูลอ่อนไหวก่อนคัดลอก (DLP Last-Mile Gate)</span>
+        </label>
+        <span class="dlp-status" id="dlpStatus">ไม่พบข้อมูลอ่อนไหวตามแพทเทิร์นพื้นฐาน</span>
+      </div>
+
+      <pre class="prompt-box" id="promptPreview" tabindex="0"></pre>
+
+      <div class="console-actions">
+        <div style="display:flex;flex-wrap:wrap;gap:8px;align-items:center;">
+          <button type="button" class="btn-copy-main" id="btnCopyPrompt">📋 คัดลอก Prompt สำหรับ AI</button>
+          <button type="button" class="btn-console-ghost" id="btnCopySteward">📝 คัดลอก Steward Log (.md)</button>
+        </div>
+        <span class="char-meta" id="dlpDisclaimer">DLP Gate เป็นตัวช่วยเตือนด่านสุดท้าย — ผู้ใช้ต้องตรวจทานตามนโยบายองค์กรก่อนวางทุกครั้ง</span>
+      </div>
+    </section>
+
+    <footer class="audit-footer">
+      <div class="audit-row">
+        <span id="auditStampText">RulePack: —</span>
+        <span class="badge" id="auditVerifyBadge">Checking SHA-256...</span>
+      </div>
+      <div>
+        <strong>Neuro-Symbolic Enterprise Harness</strong> &middot; 100% Offline Single-File HTML &middot; MIT License &middot;
+        โค้ดคุมความแม่นยำและขอบเขต มนุษย์คุมเจตจำนงและสิทธิ์ตัดสินใจสุดท้าย AI ช่วยสังเคราะห์มุมมอง
+      </div>
+    </footer>
+  </div>
+
+  <div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+  <!-- Optional Packed Assets Bundle -->
+  <script>
+window.HARNESS_ASSETS = window.HARNESS_ASSETS || {};
+window.__EXPECTED_RULES_SHA256__ = "__RULES_SHA256__";
+/* __ASSETS_BUNDLE__ */
+  </script>
+
+  <!-- === CARTRIDGE_START === -->
+  <script id="cartridgeScript">
+/* __CARTRIDGE_JS__ */
+  </script>
+  <!-- === CARTRIDGE_END === -->
+
+  <!-- === IMMUTABLE KERNEL === -->
+  <script id="kernelScript">
+/* __KERNEL_JS__ */
+  </script>
+</body>
+</html>

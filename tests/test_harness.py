@@ -1,0 +1,200 @@
+import hashlib
+import json
+import re
+import subprocess
+import unittest
+from pathlib import Path
+
+ROOT = Path(__file__).resolve().parent.parent
+DIST_BLANK = ROOT / "dist" / "blank-enterprise-harness.html"
+DIST_ERM = ROOT / "dist" / "erm-decision-aid.html"
+
+
+def run_node(js_code: str) -> str:
+    proc = subprocess.run(
+        ["node", "-e", js_code],
+        cwd=str(ROOT),
+        capture_output=True,
+        text=True,
+        check=True,
+    )
+    return proc.stdout.strip()
+
+
+class TestEnterpriseHarness(unittest.TestCase):
+    @classmethod
+    def setUpClass(cls):
+        subprocess.run(
+            ["python3", "scripts/pack_harness.py", "--all"],
+            cwd=str(ROOT),
+            check=True,
+            capture_output=True,
+            text=True,
+        )
+
+    def test_dist_files_exist_and_zero_external_network(self):
+        for dist_file in (DIST_BLANK, DIST_ERM):
+            self.assertTrue(dist_file.is_file(), f"Missing {dist_file}")
+            html = dist_file.read_text(encoding="utf-8")
+            # Zero external CDN, fonts, fetch, XMLHttpRequest, localStorage writes
+            self.assertNotIn("https://fonts.googleapis.com", html)
+            self.assertNotIn("cdn.jsdelivr.net", html)
+            self.assertNotIn("unpkg.com", html)
+            self.assertNotIn("localStorage.", html)
+            self.assertNotIn("sessionStorage.", html)
+            self.assertNotIn("__RULES_SHA256__", html)
+            self.assertNotIn("/* __CARTRIDGE_JS__ */", html)
+
+    def test_js_syntax_and_sha256_parity_with_python(self):
+        for dist_file, cartridge_src in (
+            (DIST_BLANK, ROOT / "cartridges" / "blank" / "cartridge.js"),
+            (DIST_ERM, ROOT / "cartridges" / "erm-decision-aid" / "cartridge.js"),
+        ):
+            html = dist_file.read_text(encoding="utf-8")
+            expected_py_sha = hashlib.sha256(
+                cartridge_src.read_text(encoding="utf-8").replace("\r\n", "\n").strip().encode("utf-8")
+            ).hexdigest()
+            self.assertIn(f'window.__EXPECTED_RULES_SHA256__ = "{expected_py_sha}";', html)
+
+            # Extract cartridgeScript + kernelScript and verify Pure-JS sha256Hex matches Python hashlib
+            m_cart = re.search(r'<script id="cartridgeScript">([\s\S]*?)</script>', html)
+            m_kern = re.search(r'<script id="kernelScript">([\s\S]*?)</script>', html)
+            self.assertIsNotNone(m_cart)
+            self.assertIsNotNone(m_kern)
+
+            out = run_node(f"""
+const fs = require("fs"), vm = require("vm");
+const html = fs.readFileSync({json.dumps(str(dist_file))}, "utf8");
+const scripts = [...html.matchAll(/<script\\b[^>]*>([\\s\\S]*?)<\\/script>/gi)].map(m => m[1]);
+scripts.forEach((s, i) => new vm.Script(s, {{ filename: "script#" + i }}));
+
+const cartRaw = html.match(/<script id="cartridgeScript">([\\s\\S]*?)<\\/script>/)[1].replace(/\\r\\n/g, "\\n").trim();
+const kernSrc = html.match(/<script id="kernelScript">([\\s\\S]*?)<\\/script>/)[1];
+const shaFn = kernSrc.slice(kernSrc.indexOf("function sha256Hex"), kernSrc.indexOf("function computeCartridgeIntegrity"));
+const sb = {{ Uint8Array, Uint32Array, DataView, Math, unescape, encodeURIComponent }};
+vm.runInNewContext(shaFn + "\\nthis.out = sha256Hex(" + JSON.stringify(cartRaw) + ");", sb);
+console.log(sb.out);
+""")
+            self.assertEqual(out, expected_py_sha)
+
+    def test_erm_pilot_rules_dlp_copilot_steward_and_verifier(self):
+        out = run_node(f"""
+const fs = require("fs"), vm = require("vm"), assert = require("assert");
+const html = fs.readFileSync({json.dumps(str(DIST_ERM))}, "utf8");
+const cartSrc = html.match(/<script id="cartridgeScript">([\\s\\S]*?)<\\/script>/)[1];
+const kernSrc = html.match(/<script id="kernelScript">([\\s\\S]*?)<\\/script>/)[1];
+
+// Minimal DOM stub for headless Kernel execution
+const els = new Map();
+function makeEl(id) {{
+  return {{
+    id, textContent: "", innerHTML: "", className: "", value: "", checked: true,
+    dataset: {{}}, style: {{}},
+    classList: {{ add(){{}}, remove(){{}}, toggle(){{}}, contains(){{ return false; }} }},
+    setAttribute(){{}}, addEventListener(){{}}, querySelectorAll(){{ return []; }}
+  }};
+}}
+const cartEl = makeEl("cartridgeScript");
+cartEl.textContent = cartSrc;
+els.set("cartridgeScript", cartEl);
+
+const doc = {{
+  title: "",
+  documentElement: {{ setAttribute(){{}} }},
+  body: {{ innerHTML: "", appendChild(){{}} }},
+  getElementById(id) {{
+    if (!els.has(id)) els.set(id, makeEl(id));
+    return els.get(id);
+  }}
+}};
+
+const expectedSha = html.match(/window\\.__EXPECTED_RULES_SHA256__ = "([^"]+)"/)[1];
+const win = {{ HARNESS_ASSETS: {{}}, __EXPECTED_RULES_SHA256__: expectedSha, print(){{}} }};
+const sandbox = {{
+  window: win, document: doc, navigator: {{}},
+  Uint8Array, Uint32Array, DataView, Math, Date, Number, String, Boolean, Array, Object, RegExp, JSON,
+  unescape, encodeURIComponent, setTimeout: () => 1, clearTimeout: () => {{}}
+}};
+vm.runInNewContext(cartSrc + "\\n" + kernSrc, sandbox);
+const K = win.__HARNESS_KERNEL__;
+const V = win.HARNESS_VERIFIER;
+
+// 0. SHA-256 integrity must be verified
+assert.strictEqual(K.getState().integrity.status, "verified");
+
+// 1. Hard-Stop Case (L=4, I=5, Ctrl=2, Rev=1 -> Inherent 20, Residual 17, Level 1)
+Object.assign(K.getState().values, {{
+  decision: "Big-bang migration",
+  domainContext: "Contact alice@corp.co.th, 081-234-5678, IP 10.20.30.40, ID 1-1002-00345-67-8, PRJ-2026",
+  likelihood: 4, impact: 5, controlEffectiveness: 2, reversibility: 1, evidenceQuality: 2,
+  pressureFlags: ["time_pressure", "spof", "no_frontline"]
+}});
+const ev1 = K.runDeterministicEngine();
+assert.strictEqual(ev1.readiness.level, 1);
+assert.ok(ev1.readiness.hardStopReason);
+assert.ok(ev1.interferenceHints.some(h => h.id === "RULE_1" && h.epistemic === "SOP"));
+assert.ok(ev1.interferenceHints.some(h => h.id === "RULE_3"));
+assert.ok(ev1.interferenceHints.some(h => h.id === "RULE_4"));
+
+// 2. DLP Auto-Mask must redact email, phone, IP, Thai ID, and PRJ-2026
+const raw1 = K.buildRawPrompt(ev1);
+const dlp1 = K.scanAndRedact(raw1, true, win.HARNESS_CARTRIDGE.sensitivePatterns);
+assert.ok(dlp1.total >= 5, "Expected >=5 DLP redactions, got " + dlp1.total);
+assert.ok(!dlp1.text.includes("alice@corp.co.th"));
+assert.ok(!dlp1.text.includes("081-234-5678"));
+assert.ok(!dlp1.text.includes("10.20.30.40"));
+assert.ok(!dlp1.text.includes("1-1002-00345-67-8"));
+assert.ok(!dlp1.text.includes("PRJ-2026"));
+
+// 3. M365 Copilot mode stays compact (<= 2500 chars) and includes abstention rule
+K.getState().host = "copilot";
+const copilotPrompt = K.buildRawPrompt(ev1);
+assert.ok(copilotPrompt.includes("[M365 COPILOT"));
+assert.ok(copilotPrompt.includes("ห้ามแต่งตัวเลข"));
+assert.ok(copilotPrompt.length <= 2500, "Copilot prompt too long: " + copilotPrompt.length);
+
+// 4. Nominal Ready Case + Dynamic Omission (empty domainContext -> no undefined)
+K.getState().host = "general";
+Object.assign(K.getState().values, {{
+  decision: "Bounded 30-day pilot",
+  domainContext: "",
+  likelihood: 2, impact: 3, controlEffectiveness: 4, reversibility: 5, evidenceQuality: 4,
+  pressureFlags: []
+}});
+const ev2 = K.runDeterministicEngine();
+assert.ok(ev2.readiness.level >= 4, "Expected Level >= 4, got " + ev2.readiness.level);
+assert.ok(ev2.interferenceHints.some(h => h.id === "RULE_5"));
+const raw2 = K.buildRawPrompt(ev2);
+assert.ok(!raw2.includes("undefined"));
+assert.ok(!raw2.includes("บริบทหน่วยงาน")); // omitted when empty!
+
+// 5. Steward Markdown export
+const md = K.buildStewardMarkdown(ev2, {{ total: 0 }});
+assert.ok(md.includes("Section 3 Working Memory") && md.includes("Section 4 CO-EVOLUTION LOG"));
+
+// 6. Verifier Evolution Seam catches missing sections & forbidden claims
+const vBad = V.validate("อนุมัติโครงการได้ทันที ไม่มีปัญหา", ev1);
+assert.strictEqual(vBad.ok, false);
+assert.ok(vBad.violations.length >= 3);
+const vGood = V.validate("1) Frame ... 2) Warn ต้องยกระดับเข้า Committee ... 3) Yield ...", ev1);
+assert.strictEqual(vGood.ok, true);
+
+console.log(JSON.stringify({{
+  shaStatus: K.getState().integrity.status,
+  hardStopLevel: ev1.readiness.level,
+  dlpMaskedCount: dlp1.total,
+  copilotLen: copilotPrompt.length,
+  readyLevel: ev2.readiness.level,
+  verifierViolationsCaught: vBad.violations.length
+}}));
+""")
+        res = json.loads(out)
+        self.assertEqual(res["shaStatus"], "verified")
+        self.assertEqual(res["hardStopLevel"], 1)
+        self.assertGreaterEqual(res["dlpMaskedCount"], 5)
+        self.assertLessEqual(res["copilotLen"], 2500)
+        self.assertGreaterEqual(res["readyLevel"], 4)
+
+
+if __name__ == "__main__":
+    unittest.main()
