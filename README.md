@@ -18,10 +18,14 @@
 ## โครงสร้างโปรเจกต์ (Hybrid Authoring Model)
 
 ```text
+├── AGENTS.md                        # กติกา 3-Phase Cartridge Factory สำหรับ Coding Agent ที่ mount repo นี้
 ├── kernel/                          # Immutable Kernel (ไม่ต้องแก้เมื่อเพิ่มโดเมนใหม่)
 │   ├── shell.html                   # โครงหน้าเว็บ + จุดเสียบ CARTRIDGE + Print layout
 │   ├── theme.css                    # Enterprise Paper / Slate-Ink (WCAG AA) + AI Console
 │   └── kernel.js                    # Pure-JS SHA-256, DLP Gate, Session-Only RAM, Bridge, Verifier Hook
+├── prompts/                         # โมดูลเสริม Cartridge Factory (Rule & Epistemology Extractor)
+│   ├── MASTER_DEEP_RESEARCH_PROMPT.md  # แม่แบบ Deep Research 7 หมวด แมป 1:1 เข้าป้ายของ Kernel
+│   └── CARTRIDGE_COMPILER_PROMPT.md    # แม่แบบแปลงรายงาน Deep Research -> cartridge.js พร้อม Human Gate
 ├── cartridges/                      # Swappable Domain Cartridges
 │   ├── blank/cartridge.js           # โครงเปล่าเริ่มต้นสำหรับโดเมนใหม่
 │   └── erm-decision-aid/            # Pilot #1: ERM / GRC Risk & Strategic Decision Aid
@@ -48,15 +52,19 @@
 
 ---
 
-## วิธีสร้างโดเมนใหม่ใน 3 ขั้น
+## Cartridge Factory: สร้างโดเมนใหม่ใน 4 ขั้น (Deep Research → Human Calibration → Code)
 
-1. คัดลอก [`SPEC_TEMPLATE.md`](./SPEC_TEMPLATE.md) และกรอกครบทั้ง 7 หมวด (หรือโยนให้ AI Coding Agent ช่วยแปลงเป็น `cartridges/<your-domain>/cartridge.js`)
-2. บิลด์ไฟล์เดี่ยวพร้อมประทับ SHA-256 (ใช้ Python 3 standard library ล้วน ไม่ต้อง `pip install`):
+```text
+Stage 1: Intent ──► Stage 2: Deep Research ──► Stage 3: Human Calibration ──► Stage 4: Compile & Pack
+(AGENTS.md)          (Rule Extractor 7 หมวด)    (User ปรับจูนตาม SOP จริง)      (cartridge.js + dist/*.html)
+```
+
+1. **Stage 1 · กำหนดโจทย์ (Intent Intake):** เปิด repo นี้ใน Coding Agent (AGY / Codex / Claude Code) แล้วบอกโดเมนที่ต้องการ — Agent จะอ่าน [`AGENTS.md`](./AGENTS.md) และช่วยกรอก [`prompts/MASTER_DEEP_RESEARCH_PROMPT.md`](./prompts/MASTER_DEEP_RESEARCH_PROMPT.md) ให้ตรงบริบทหน้างานของคุณ
+2. **Stage 2 · สกัดตรรกะด้วย Deep Research:** นำ Prompt 7 หมวดไปรันใน Gemini / ChatGPT / Perplexity Deep Research เพื่อให้ได้เอกสารฐานความรู้ที่แยกชั้น `[DETERMINISTIC CALC]`, `[SOP / HARD GATE]`, `[HEURISTIC]`, `4-Axis × 5-Level Readiness`, `DLP Regex` และจุด `[NEEDS_ORG_CALIBRATION]` ครบพร้อมอ้างอิง
+3. **Stage 3 · Human Contextualization Gate:** ส่งรายงานวิจัยกลับให้ Coding Agent พร้อม [`prompts/CARTRIDGE_COMPILER_PROMPT.md`](./prompts/CARTRIDGE_COMPILER_PROMPT.md) — Agent จะหยุดสร้าง **ตารางปรับจูน 1 หน้า** ให้คุณปรับแก้เกณฑ์ Risk Appetite, Hard-Stop Gate, และชื่อผู้มีอำนาจให้ตรงกับ SOP จริงขององค์กรก่อนเขียนโค้ด
+4. **Stage 4 · Compile, Pack & Verify:** หลังคุณยืนยัน Agent จะสร้าง `cartridges/<slug>/SPEC.md` + `cartridge.js` แล้วบิลด์และตรวจรับอัตโนมัติ (Python 3 stdlib ล้วน):
    ```bash
    python3 scripts/pack_harness.py --all
-   ```
-3. รันชุดทดสอบอัตโนมัติ:
-   ```bash
    python3 -m unittest discover -s tests -v
    ```
 
