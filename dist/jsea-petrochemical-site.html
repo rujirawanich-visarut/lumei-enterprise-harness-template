@@ -585,6 +585,34 @@ input[type="range"] { width: 100%; accent-color: var(--accent); cursor: pointer;
 .dlp-status { font-family: var(--font-mono); font-size: 0.74rem; color: #a7ebc0; }
 .dlp-status.has-redactions { color: #fbbf24; }
 
+.quality-warn-bar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  padding: 8px 12px;
+  margin-bottom: 10px;
+  border-radius: var(--radius-sm);
+  border: 1px solid rgba(251, 191, 36, 0.55);
+  background: rgba(251, 191, 36, 0.14);
+  color: #fde68a;
+  font-size: 0.78rem;
+  font-weight: 600;
+}
+
+.quality-warn-link {
+  border: 1px solid #f87171;
+  background: #b91c1c;
+  color: #ffffff;
+  border-radius: 999px;
+  padding: 3px 10px;
+  font-size: 0.73rem;
+  font-weight: 700;
+  cursor: pointer;
+}
+.quality-warn-link:hover { background: #991b1b; }
+
 .prompt-box {
   width: 100%;
   min-height: 250px;
@@ -682,12 +710,138 @@ input[type="range"] { width: 100%; accent-color: var(--accent); cursor: pointer;
 
 .toast.show { opacity: 1; transform: translateX(-50%) translateY(0); }
 
+.btn-guide-alert {
+  background: #b91c1c;
+  border-color: #991b1b;
+  color: #ffffff;
+  font-weight: 700;
+}
+.btn-guide-alert:hover { background: #991b1b; border-color: #7f1d1d; color: #ffffff; }
+[data-theme="ink"] .btn-guide-alert { background: #dc2626; border-color: #ef4444; color: #ffffff; }
+[data-theme="ink"] .btn-guide-alert:hover { background: #b91c1c; border-color: #f87171; color: #ffffff; }
+
+/* Offline User Guide Modal */
+.guide-backdrop {
+  position: fixed;
+  inset: 0;
+  background: rgba(15, 17, 23, 0.62);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 16px;
+  z-index: 90;
+}
+
+.guide-dialog {
+  width: 100%;
+  max-width: 820px;
+  max-height: 88vh;
+  display: flex;
+  flex-direction: column;
+  background: var(--surface);
+  color: var(--ink);
+  border: 1px solid var(--border-strong);
+  border-radius: var(--radius-lg);
+  box-shadow: var(--shadow-md);
+  overflow: hidden;
+}
+
+.guide-head {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 16px 20px;
+  background: var(--surface-2);
+  border-bottom: 1px solid var(--border);
+}
+
+.guide-title { margin: 0; font-size: 1.05rem; font-weight: 700; color: var(--ink); }
+.guide-sub { margin: 3px 0 0; font-size: 0.8rem; color: var(--muted); }
+
+.guide-body {
+  padding: 18px 20px;
+  overflow-y: auto;
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+  font-size: 0.86rem;
+  line-height: 1.6;
+}
+
+.guide-core-box {
+  padding: 12px 14px;
+  border-radius: var(--radius-md);
+  border-left: 4px solid var(--sop);
+  background: var(--sop-soft);
+  color: var(--ink);
+  font-size: 0.84rem;
+}
+
+.guide-section {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  padding-top: 10px;
+  border-top: 1px solid var(--border);
+}
+.guide-section:first-child { border-top: none; padding-top: 0; }
+.guide-section h3 { margin: 0; font-size: 0.94rem; font-weight: 700; color: var(--ink); }
+.guide-lead { margin: 0; color: var(--ink-2); font-size: 0.83rem; }
+
+.guide-table-wrap { width: 100%; overflow-x: auto; }
+.guide-table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 0.81rem;
+  background: var(--surface);
+}
+.guide-table th, .guide-table td {
+  border: 1px solid var(--border);
+  padding: 8px 10px;
+  text-align: left;
+  vertical-align: top;
+}
+.guide-table th {
+  background: var(--surface-2);
+  font-weight: 700;
+  color: var(--ink);
+}
+.guide-table td { color: var(--ink-2); }
+
+.guide-list { margin: 0; padding-left: 20px; display: flex; flex-direction: column; gap: 6px; color: var(--ink-2); }
+.guide-list strong { color: var(--ink); }
+
+.guide-callout {
+  padding: 10px 12px;
+  border-radius: var(--radius-sm);
+  border: 1px solid var(--border-strong);
+  background: var(--surface-2);
+  font-size: 0.82rem;
+  color: var(--ink-2);
+}
+.guide-callout.tone-sop { border-color: var(--sop); background: var(--sop-soft); color: var(--ink); }
+.guide-callout.tone-warn { border-color: var(--heuristic); background: var(--heuristic-soft); color: var(--ink); }
+.guide-callout.tone-ok { border-color: var(--ok); background: var(--ok-soft); color: var(--ink); }
+
+.guide-foot {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  padding: 12px 20px;
+  background: var(--surface-2);
+  border-top: 1px solid var(--border);
+}
+.guide-foot-note { font-size: 0.76rem; color: var(--muted); }
+
 .hidden { display: none !important; }
 
 /* Print Mode (Executive / Field Handoff Sheet) */
 @media print {
   body { background: #fff; color: #000; }
-  .topbar-actions, .preset-bar, .console-actions, .dlp-bar, .persona-tabs, .host-tabs, .toast { display: none !important; }
+  .topbar-actions, .preset-bar, .console-actions, .dlp-bar, .quality-warn-bar, .persona-tabs, .host-tabs, .toast, .guide-backdrop { display: none !important; }
   .main-grid { grid-template-columns: 1fr; }
   .card, .console-card, .audit-footer { box-shadow: none; break-inside: avoid; }
   .console-card { background: #fff; color: #000; border: 1px solid #999; }
@@ -706,6 +860,7 @@ input[type="range"] { width: 100%; accent-color: var(--accent); cursor: pointer;
         </div>
       </div>
       <div class="topbar-actions">
+        <button type="button" class="btn btn-guide-alert hidden" id="btnUserGuide" aria-haspopup="dialog" title="อ่านคู่มือวิธีใช้และการกรอกข้อมูล">📖 คู่มือวิธีใช้</button>
         <span class="badge" id="topbarAuditPill">v0.0.0</span>
         <button type="button" class="btn btn-danger-ghost" id="btnClearSession" title="ล้างข้อมูลทั้งหมดในหน่วยความจำทันที">🧹 Clear Session</button>
         <button type="button" class="btn" id="btnPrint" title="พิมพ์ใบสรุปหน้าเดียว">🖨 Print</button>
@@ -797,6 +952,11 @@ input[type="range"] { width: 100%; accent-color: var(--accent); cursor: pointer;
         <span class="dlp-status" id="dlpStatus">ไม่พบข้อมูลอ่อนไหวตามแพทเทิร์นพื้นฐาน</span>
       </div>
 
+      <div class="quality-warn-bar hidden" id="inputQualityWarn" role="status" aria-live="polite">
+        <span id="inputQualityWarnText"></span>
+        <button type="button" class="quality-warn-link hidden" id="btnWarnOpenGuide">📖 ดูคู่มือวิธีใช้</button>
+      </div>
+
       <pre class="prompt-box" id="promptPreview" tabindex="0"></pre>
 
       <div class="console-actions">
@@ -820,12 +980,29 @@ input[type="range"] { width: 100%; accent-color: var(--accent); cursor: pointer;
     </footer>
   </div>
 
+  <div class="guide-backdrop hidden" id="guideModal" role="dialog" aria-modal="true" aria-labelledby="guideModalTitle">
+    <div class="guide-dialog">
+      <div class="guide-head">
+        <div>
+          <h2 class="guide-title" id="guideModalTitle">คู่มือวิธีใช้</h2>
+          <p class="guide-sub" id="guideModalSub"></p>
+        </div>
+        <button type="button" class="btn" id="btnCloseGuide" aria-label="ปิดคู่มือ">✕ ปิด</button>
+      </div>
+      <div class="guide-body" id="guideModalBody"></div>
+      <div class="guide-foot">
+        <span class="guide-foot-note" id="guideModalFooterNote"></span>
+        <button type="button" class="btn btn-guide-alert" id="btnCloseGuideBottom">เข้าใจแล้ว · กลับไปกรอกข้อมูล</button>
+      </div>
+    </div>
+  </div>
+
   <div class="toast" id="toast" role="status" aria-live="polite"></div>
 
   <!-- Optional Packed Assets Bundle -->
   <script>
 window.HARNESS_ASSETS = window.HARNESS_ASSETS || {};
-window.__EXPECTED_RULES_SHA256__ = "ab6da55f4fc2b16c4cf795e6b97803c9f05d34a6733f2aa836c5c82b0a4c1bf6";
+window.__EXPECTED_RULES_SHA256__ = "123f195953b21759f953111d779cb1842acb7d8bc26c26b40dc1c61754211ee1";
 // No raster assets bundled (Pure Inline SVG mode)
   </script>
 
@@ -845,7 +1022,7 @@ window.HARNESS_CARTRIDGE = {
     shortCode: "PSM",
     title: "JSEA Petrochemical Site Edition (OKF 17-SKU)",
     subtitle: "Offline Site-Calibrated Process Safety Cartridge · Equipment SCE 1.5x + Pyrophoric FeS + API 579 FFS + ISI + MOC/Fatigue Gates",
-    ruleVersion: "2.0.1",
+    ruleVersion: "2.0.2",
     effectiveDate: "2026-12-27",
     owner: "Site Process Safety (PSM) Lead & ISBL Area Authority",
     defaultEpistemicNotice: "OKF 17-SKU Petrochemical Reference Edition (OSHA PSM / COMAH / DIW Baseline) — ห้ามใช้แทน PTW, PSSR, MOC หรือการอนุมัติเริ่มงานจริง"
@@ -1416,15 +1593,95 @@ window.HARNESS_CARTRIDGE = {
 
   contextAppendix: {
     general: [
-      "OKF 17-SKU Grounding: โค้ดตรวจเกณฑ์ฟิสิกส์หลักแล้ว (SCE 1.5x/1.2x/1.0x, Pyrophoric FeS, API 579 RSF<0.90, ISI≥24, MOC/RIK, Fatigue >12h) — ติดป้าย [FACT] (เฉพาะอินพุต/ค่าคำนวณนี้), [AI_HYPOTHESIS] (กลไกวิศวกรรมกระบวนการ), และ [EVIDENCE_GAP] (ค่าจริงในไซต์ที่ยังขาด ห้ามเดาเลขเอง)",
-      "Petrochemical Causal-Web Scan: ไล่ตรวจ (a) Trapped Liquid Thermal Expansion / Joule-Thomson Cooling (b) NOAA Reactivity & Pyrophoric FeS (c) Heavy Gas Slump ใน Sumps/Pits (d) Chloride SCC (>50ppm) / H₂SO₄ velocity (>1.2 m/s) / Brittle CET<MAT (e) Master Tag LOTO, Shift Handover และ SIMOPS",
+      "OKF 17-SKU Grounding & Input Sync (Unflagged != Safe): โค้ดตรวจเกณฑ์ฟิสิกส์ตามค่าที่กรอกแล้ว แต่ผู้ใช้ได้รับคำแนะนำให้เว้นว่าง ISI/RSF เมื่อไม่มีผลตรวจและไม่ฝืนติ๊ก Red Flags เมื่อไม่แน่ใจ — ดังนั้นต้องสแกนเรื่องเล่าใน jobScope หาจุดบอดแฝงเสมอ และติดป้าย [FACT] (เฉพาะอินพุต/ค่าคำนวณนี้), [AI_HYPOTHESIS] (กลไกวิศวกรรมกระบวนการ), และ [EVIDENCE_GAP] (ค่าจริงในไซต์ที่ยังขาด ห้ามเดาเลขเอง)",
+      "Petrochemical Causal-Web Scan: ไล่ตรวจ (a) Trapped Liquid Thermal Expansion / Joule-Thomson Cooling (b) NOAA Reactivity & Pyrophoric FeS (c) Heavy Gas Slump ใน Sumps/Pits (d) Chloride SCC (>50ppm) / H₂SO₄ >70% (Carbon Steel >1.2 m/s) / Brittle CET<MAT (e) Master Tag LOTO, Shift Handover, OT >12h และ SIMOPS",
       "Safeguard Challenge: ท้าทายตาม Hierarchy (Elimination > Substitution > Engineering/IPL > Admin > PPE) และ VETO การพึ่งพา Admin/PPE เดี่ยวในงาน ISBL ความเสี่ยงสูง",
       "Hard-Stop Table Rule: หากติด [SOP / HARD GATE] (Level 1) ห้ามเขียนตารางที่อ่านเหมือนพร้อมเริ่มงาน — ให้ติด [HOLD POINT — ห้ามเริ่มงาน] ในทุกขั้นตอนที่ติดเงื่อนไข พร้อมหลักฐานปลดล็อกและผู้มีอำนาจลงนาม",
       "Site Calibration Hooks: ปิดท้ายในส่วน Yield ด้วยรายการหลักฐานเฉพาะไซต์ที่ต้องแนบก่อนลงนาม PTW/PSSR (เช่น P&ID Red-line, ผลตรวจ NDE/RSF, ผลวัดก๊าซจริง, บันทึก Fit-for-Duty)"
     ],
     copilot: [
-      "ติดป้าย [FACT]/[AI_HYPOTHESIS]/[EVIDENCE_GAP] ห้ามเดาค่า OEL/MAWP/SOP · ตรวจ FeS, Heavy Gas, Trapped Liquid, API 579, MOC/RIK, Hierarchy",
-      "ติด Hard Gate ให้ใส่ [HOLD POINT — ห้ามเริ่มงาน] ในตาราง + ระบุหลักฐานที่ต้องแนบก่อน PTW/PSSR"
+      "ติดป้าย [FACT]/[AI_HYPOTHESIS]/[EVIDENCE_GAP] ห้ามเดา OEL/MAWP/SOP · ไม่ติ๊ก Red Flag≠ปลอดภัย ให้สแกน jobScope หา FeS, Heavy Gas, Trapped Liquid, Fake RIK, OT>12h, H₂SO₄>70%(CS)",
+      "ติด Hard Gate ให้ใส่ [HOLD POINT — ห้ามเริ่มงาน] ในตาราง + ระบุหลักฐานก่อน PTW/PSSR"
+    ]
+  },
+
+  userGuide: {
+    buttonLabel: "📖 คู่มือวิธีใช้ (Input Guide)",
+    title: "คู่มือการกรอกข้อมูลหน้างาน (Input Awareness & Anti-Garbage-In)",
+    subtitle: "JSEA Petrochemical Site Edition (v2.0.2) · ศาสตร์แห่งการป้อนข้อมูลให้ระบบจับจุดบอดได้แม่นยำ",
+    corePrinciple: "เครื่องมือนี้ไม่ได้ออกแบบมาเพื่อ 'ให้คะแนนผ่าน' แต่เพื่อ 'จับจุดบอดก่อนเปิดหน้าแปลน' — โค้ด (Symbolic Brain) ล็อกประตูหยุดงาน GATE-01..07 ตามค่าที่คุณกรอก ส่วน AI (Neural Brain) อ่านเรื่องเล่าหน้างานของคุณเพื่อหา Unknown Unknowns ดังนั้น Garbage In = Garbage Out: กรอกเท่าที่รู้จริงและซื่อสัตย์ต่อความไม่รู้เสมอ",
+    footerNote: "Human Sovereign Boundary: ไม่ใช่ PTW และไม่ใช่อำนาจอนุมัติเริ่มงาน — สิทธิ์ปลดล็อก Hold Point อยู่ที่ Site PSM Lead & ISBL Area Authority เท่านั้น",
+    sections: [
+      {
+        heading: "1. ลำดับความซีเรียสของช่องข้อมูล (3 ระดับ)",
+        lead: "โฟกัสเวลาให้ถูกจุด — ไม่ต้องเดาให้ดูดีในช่องที่คุณยังไม่เห็นหลักฐานจริง",
+        table: {
+          headers: ["ระดับความสำคัญ", "ช่องข้อมูลในหน้าจอ", "วิธีปฏิบัติที่ถูกต้อง"],
+          rows: [
+            [
+              "🔴 ระดับ 1: หัวใจของระบบ (ห้ามมักง่าย)",
+              "ขอบเขตงาน ISBL/OSBL (jobScope) · ประเภทงาน (workCategory) · Red Flags เท่าที่เห็น",
+              "ช่อง jobScope คือจุดที่ AI ใช้สแกน Unknown Unknowns แม้ไม่รู้ศัพท์เทคนิคหรือไม่ได้ติ๊ก Red Flags แต่ถ้าเล่าความจริงหน้างานครบ AI จะจับ FeS, Heavy Gas ในบ่อ Sump, Fake RIK และความล้าได้"
+            ],
+            [
+              "🟠 ระดับ 2: ซีเรียสเรื่องความซื่อสัตย์ (ไม่รู้ = กดต่ำ)",
+              "Isolation · 4 แกนความพร้อม (PSI/SOL, Safeguards, Field & Rescue) · SCE Class · Severity · Energy",
+              "ห้ามกด 3–5 ด้วยความเกรงใจหรือเดาว่า 'น่าจะมี' ถ้ายังไม่เห็นเอกสารหรือยังไม่วัดก๊าซจริง ให้กด 1 หรือ 2 เพื่อตั้ง Hold Point"
+            ],
+            [
+              "🟢 ระดับ 3: กรอกเฉพาะเมื่อมีเลขจริง (ไม่รู้ = เว้นว่าง)",
+              "Heikkilä ISI (0–40) · API 579 RSF (0.00–1.00) · บริบทไซต์ (siteContext)",
+              "ห้ามเดาตัวเลขเด็ดขาด! ช่อง ISI/RSF เว้นว่างได้ (omitIfEmpty) — หากปล่อยว่าง ระบบจะตัดออกและไม่สร้าง Error หลอก"
+            ]
+          ]
+        }
+      },
+      {
+        heading: "2. สูตร 5 มิติในการเล่า 'ขอบเขตงาน ISBL/OSBL' (ช่องที่สำคัญที่สุด)",
+        lead: "เขียนภาษาหน้างานตรงๆ ไม่ต้องใช้ศัพท์วิศวกรรมหรูหรา ให้ครบ 5 มิตินี้:",
+        ordered: true,
+        items: [
+          { label: "ทำอะไร กับสาร/ระบบอะไร", text: "เปิดหน้าแปลน, เปลี่ยนวาล์ว, ล้างถัง, เชื่อม, Hydrotest — ในระบบสารอะไร (เช่น น้ำเปรี้ยว H₂S, กรดซัลฟิวริก >70%, ไฮโดรคาร์บอน, คลอรีน)" },
+          { label: "สภาพแวดล้อมรอบจุดทำงาน", text: "อยู่ใกล้บ่อ Sump, หลุมลึก, พื้นที่อับอากาศ, ใกล้ Flare/ท่อร้อน หรือมีงานข้างเคียงทำพร้อมกัน (SIMOPS) หรือไม่" },
+          { label: "ตัดแยกพลังงานและเตรียมงานยังไง", text: "ปิดแค่วาล์ว DBB หรือใส่ Spectacle Blind แล้ว · ระบาย/ล้างท่อด้วยวิธีไหน (เป่าลมแห้ง, ฉีดน้ำ, ใช้น้ำประปา/น้ำ Demin ทำ Hydrotest)" },
+          { label: "มีการแก้หน้างาน / ใช้ของแทน / ลัดขั้นตอนไหม", text: "ใช้ประเก็นคนละเกรดชั่วคราว (อ้าง RIK), Bypass Interlock ชั่วคราว, อะไหล่ไม่ตรงรุ่นเดิม 100%, ยังไม่มี MOC" },
+          { label: "สภาพทีมงานและแรงกดดันเวลา", text: "ทำกะดึก, ผู้รับเหมาทำ OT ต่อเนื่องเกิน 12 ชม. หรือติดกันเกิน 6 วัน, เร่งส่งมอบงานด่วนก่อนเช้า" }
+        ],
+        table: {
+          headers: ["❌ แบบ Garbage In (สั้นเกินไป / ปกปิดความจริง)", "✅ แบบ High-Signal Input (เล่าตรงไปตรงมา)"],
+          rows: [
+            [
+              "\"เปลี่ยน Control Valve ตามแผนงานปกติ\" → ระบบมองไม่เห็นความเสี่ยงแฝง AI ช่วยเตือนได้แค่หลักการกว้างๆ",
+              "\"ถอดเปลี่ยน Control Valve บนท่อน้ำเปรี้ยว/กรดเจือจาง (มี H₂S) ใกล้บ่อ Sump ปิดแค่วาล์ว DBB ยังไม่ใส่ Spectacle Blind จะใช้ประเก็นคนละเกรดชั่วคราวเร่งส่งก่อนเช้า ทีมรับเหมาทำ OT ชั่วโมงที่ 14\" → จับได้ครบทั้ง Trapped Liquid, Pyrophoric FeS, Heavy Gas, Chloride SCC, Fake RIK และ Fatigue >12h"
+            ]
+          ]
+        }
+      },
+      {
+        heading: "3. คู่มือกรอกช่องอื่นๆ แบบ Best Knowledge (ไม่เห็นกับตา = ยังไม่มี)",
+        items: [
+          { label: "ประเภทงาน (workCategory)", text: "เลือก Line Breaking แต่ Isolation < Positive Blind ล็อก GATE-02 ทันที · เลือก Sour Tank Cleaning โดย Field ≤ 2 ล็อก GATE-04 (Pyrophoric FeS) ทันที" },
+          { label: "SCE Class (1.5x / 1.2x / 1.0x)", text: "Cat A (1.5x) ปั๊ม/คอมเพรสเซอร์/ซีลหมุน · Cat B (1.2x) Control Valve/PRV · Cat C (1.0x) ท่อ/ถังสถิต/วาล์วมือ (ไม่แน่ใจให้เลือกหมวดสูงกว่า)" },
+          { label: "Heikkilä ISI & API 579 RSF", text: "กรอกเฉพาะเมื่อมีผลคำนวณ/NDE จริง (ISI ≥ 24 หรือ RSF < 0.90 ล็อก GATE-05 พร้อมคำนวณสัดส่วนลด MAWP) — ไม่มีผลตรวจให้เว้นว่างเสมอ" },
+          { label: "4 แกนความพร้อม (Anti-Optimism Bias)", text: "ห้ามเลือก Positive Blind ล่วงหน้าถ้ายังไม่ใส่ Blind จริง · ถ้ามีแค่ PPE/Admin ให้กด Safeguards = 1 · ถ้ายังไม่วัดก๊าซ/Zero-Energy ให้กด Field = 1" },
+          { label: "Red Flags & เกราะ DLP", text: "เห็นชัดให้ติ๊กเพื่อขึ้นป้ายแดงตั้งแต่ออฟไลน์ · ไม่แน่ใจปล่อยว่างได้แล้วเล่าใน jobScope แทน · ตรวจกล่อง Prompt Preview ก่อนวางใน LLM ทุกครั้งแม้เปิด Auto-Mask แล้ว" }
+        ]
+      },
+      {
+        heading: "4. ขั้นตอนใช้งาน 4 จังหวะ (Workflow)",
+        ordered: true,
+        items: [
+          { label: "เล่าบริบทจริงใน jobScope", text: "ให้ครบ 5 มิติ (สาร–พื้นที่–ตัดแยก–ของแทน/ลัดขั้นตอน–ความล้า)" },
+          { label: "กรอกพารามิเตอร์ตามจริง", text: "ไม่เห็น = กดต่ำ · ไม่มีเลข ISI/RSF = เว้นว่าง" },
+          { label: "เช็ก Symbolic Brain ก่อนก๊อป", text: "หากชน GATE-01..07 (Level 1 Hard Stop) คือ Hold Point ห้ามเริ่มงานจนกว่าผู้มีอำนาจจะปลดล็อก" },
+          { label: "เลือก Persona + Host แล้วคัดลอก", text: "FIELD_ISBL (หน้างาน), PSM_REDTEAM (ท้าทายสมมติฐาน), AREA_AUTHORITY (Go/No-Go) · เลือก General LLM หรือ M365 Copilot (≤ 2,500 chars) + เก็บ Steward Log หลังจบงาน" }
+        ],
+        callout: {
+          tone: "sop",
+          label: "ข้อควรจำสุดท้าย",
+          text: "หากคำตอบจาก AI ขัดแย้งกับตัวเลขจากโค้ดหรือ [SOP / HARD GATE] ให้ยึดโค้ดและ SOP โรงงานเป็นหลักเสมอ — อำนาจปลดล็อก Hold Point และลงนาม PTW / MOC / PSSR อยู่ที่ Site PSM Lead & ISBL Area Authority เท่านั้น"
+        }
+      }
     ]
   },
 
@@ -1696,7 +1953,16 @@ window.HARNESS_CARTRIDGE = {
       if (field.omitIfEmpty && isEmpty) return;
       let display = "";
       if (Array.isArray(val)) {
-        display = val.length ? val.join(", ") : "ไม่มี";
+        if (!val.length) {
+          display = "ไม่มี";
+        } else if (!isCopilot && Array.isArray(field.options) && field.options.length) {
+          display = val.map((v) => {
+            const opt = field.options.find((o) => String(o.value) === String(v));
+            return opt ? opt.label : String(v);
+          }).join(" | ");
+        } else {
+          display = val.join(", ");
+        }
       } else if (typeof val === "boolean") {
         display = val ? "ใช่" : "ไม่ใช่";
       } else if (field.type === "select" || field.type === "segmented") {
@@ -2077,6 +2343,31 @@ window.HARNESS_CARTRIDGE = {
     const len = dlp.text.length;
     const copilotNote = state.host === "copilot" ? (len <= 2500 ? " · ✓ Copilot Budget" : " · ⚠ >2,500 chars") : "";
     $("promptCharMeta").textContent = `~${len.toLocaleString("en-US")} chars${copilotNote}`;
+
+    // Anti-Garbage-In signal (domain-agnostic check on primary narrative textarea)
+    const warnBar = $("inputQualityWarn");
+    const warnTxt = $("inputQualityWarnText");
+    const warnBtn = $("btnWarnOpenGuide");
+    if (warnBar && warnTxt) {
+      const primaryTa = (CARTRIDGE.inputs || []).find((f) => f.type === "textarea");
+      if (primaryTa) {
+        const taVal = String(state.values[primaryTa.id] || "").trim();
+        if (taVal.length === 0) {
+          warnTxt.textContent = `⚠ ยังไม่ได้กรอกช่อง "${primaryTa.label}" — AI จะสแกนจุดบอดแฝงได้จำกัด`;
+          warnBar.classList.remove("hidden");
+        } else if (taVal.length < 25) {
+          warnTxt.textContent = `⚠ ช่อง "${primaryTa.label}" ค่อนข้างสั้น (${taVal.length} ตัวอักษร) — ลองเล่าบริบทเพิ่มเพื่อให้ AI จับจุดบอดได้แม่นขึ้น`;
+          warnBar.classList.remove("hidden");
+        } else {
+          warnBar.classList.add("hidden");
+        }
+        if (warnBtn) {
+          warnBtn.classList.toggle("hidden", !(CARTRIDGE.userGuide && typeof CARTRIDGE.userGuide === "object"));
+        }
+      } else {
+        warnBar.classList.add("hidden");
+      }
+    }
   }
 
   async function copyToClipboard(text, successMsg) {
@@ -2214,6 +2505,88 @@ window.HARNESS_CARTRIDGE = {
       const md = buildStewardMarkdown(state.lastEval, dlp);
       copyToClipboard(md, "คัดลอก Steward Log (.md) สำหรับ living-context-steward แล้ว!");
     });
+
+    const openGuide = () => {
+      const modal = $("guideModal");
+      if (modal) modal.classList.remove("hidden");
+    };
+    const closeGuide = () => {
+      const modal = $("guideModal");
+      if (modal) modal.classList.add("hidden");
+    };
+
+    const btnGuide = $("btnUserGuide");
+    if (btnGuide) btnGuide.addEventListener("click", openGuide);
+    const btnWarnGuide = $("btnWarnOpenGuide");
+    if (btnWarnGuide) btnWarnGuide.addEventListener("click", openGuide);
+    const btnClose = $("btnCloseGuide");
+    if (btnClose) btnClose.addEventListener("click", closeGuide);
+    const btnCloseBottom = $("btnCloseGuideBottom");
+    if (btnCloseBottom) btnCloseBottom.addEventListener("click", closeGuide);
+    const modal = $("guideModal");
+    if (modal) {
+      modal.addEventListener("click", (e) => {
+        if (e.target === modal) closeGuide();
+      });
+    }
+    if (typeof window.addEventListener === "function") {
+      window.addEventListener("keydown", (e) => {
+        if (e && e.key === "Escape") closeGuide();
+      });
+    }
+  }
+
+  function renderUserGuide() {
+    const guide = CARTRIDGE.userGuide;
+    const btn = $("btnUserGuide");
+    const modal = $("guideModal");
+    if (!btn || !modal) return;
+    if (!guide || typeof guide !== "object") {
+      btn.classList.add("hidden");
+      return;
+    }
+
+    btn.textContent = guide.buttonLabel || "📖 คู่มือวิธีใช้";
+    btn.classList.remove("hidden");
+    if ($("guideModalTitle")) $("guideModalTitle").textContent = guide.title || "คู่มือวิธีใช้";
+    if ($("guideModalSub")) $("guideModalSub").textContent = guide.subtitle || "";
+    if ($("guideModalFooterNote")) $("guideModalFooterNote").textContent = guide.footerNote || "";
+
+    const parts = [];
+    if (guide.corePrinciple) {
+      parts.push(`<div class="guide-core-box"><strong>หลักการสำคัญ:</strong> ${esc(guide.corePrinciple)}</div>`);
+    }
+
+    (guide.sections || []).forEach((sec) => {
+      if (!sec) return;
+      const inner = [];
+      if (sec.heading) inner.push(`<h3>${esc(sec.heading)}</h3>`);
+      if (sec.lead) inner.push(`<p class="guide-lead">${esc(sec.lead)}</p>`);
+      if (sec.table && Array.isArray(sec.table.headers) && Array.isArray(sec.table.rows)) {
+        const ths = sec.table.headers.map((h) => `<th>${esc(h)}</th>`).join("");
+        const trs = sec.table.rows
+          .map((row) => `<tr>${(row || []).map((cell) => `<td>${esc(cell)}</td>`).join("")}</tr>`)
+          .join("");
+        inner.push(`<div class="guide-table-wrap"><table class="guide-table"><thead><tr>${ths}</tr></thead><tbody>${trs}</tbody></table></div>`);
+      }
+      if (Array.isArray(sec.items) && sec.items.length) {
+        const tag = sec.ordered ? "ol" : "ul";
+        const lis = sec.items.map((item) => {
+          if (typeof item === "string") return `<li>${esc(item)}</li>`;
+          const lbl = item.label ? `<strong>${esc(item.label)}:</strong> ` : "";
+          return `<li>${lbl}${esc(item.text || "")}</li>`;
+        }).join("");
+        inner.push(`<${tag} class="guide-list">${lis}</${tag}>`);
+      }
+      if (sec.callout && sec.callout.text) {
+        const tone = sec.callout.tone ? ` tone-${esc(sec.callout.tone)}` : "";
+        const lbl = sec.callout.label ? `<strong>${esc(sec.callout.label)}:</strong> ` : "";
+        inner.push(`<div class="guide-callout${tone}">${lbl}${esc(sec.callout.text)}</div>`);
+      }
+      parts.push(`<section class="guide-section">${inner.join("")}</section>`);
+    });
+
+    if ($("guideModalBody")) $("guideModalBody").innerHTML = parts.join("");
   }
 
   // Expose pure test helpers for headless verification without touching DOM internals
@@ -2228,6 +2601,7 @@ window.HARNESS_CARTRIDGE = {
 
   resetValuesToDefaults();
   renderStaticShellMeta();
+  renderUserGuide();
   renderPresets();
   renderForm();
   renderPersonaTabs();

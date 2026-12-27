@@ -585,6 +585,34 @@ input[type="range"] { width: 100%; accent-color: var(--accent); cursor: pointer;
 .dlp-status { font-family: var(--font-mono); font-size: 0.74rem; color: #a7ebc0; }
 .dlp-status.has-redactions { color: #fbbf24; }
 
+.quality-warn-bar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  padding: 8px 12px;
+  margin-bottom: 10px;
+  border-radius: var(--radius-sm);
+  border: 1px solid rgba(251, 191, 36, 0.55);
+  background: rgba(251, 191, 36, 0.14);
+  color: #fde68a;
+  font-size: 0.78rem;
+  font-weight: 600;
+}
+
+.quality-warn-link {
+  border: 1px solid #f87171;
+  background: #b91c1c;
+  color: #ffffff;
+  border-radius: 999px;
+  padding: 3px 10px;
+  font-size: 0.73rem;
+  font-weight: 700;
+  cursor: pointer;
+}
+.quality-warn-link:hover { background: #991b1b; }
+
 .prompt-box {
   width: 100%;
   min-height: 250px;
@@ -682,12 +710,138 @@ input[type="range"] { width: 100%; accent-color: var(--accent); cursor: pointer;
 
 .toast.show { opacity: 1; transform: translateX(-50%) translateY(0); }
 
+.btn-guide-alert {
+  background: #b91c1c;
+  border-color: #991b1b;
+  color: #ffffff;
+  font-weight: 700;
+}
+.btn-guide-alert:hover { background: #991b1b; border-color: #7f1d1d; color: #ffffff; }
+[data-theme="ink"] .btn-guide-alert { background: #dc2626; border-color: #ef4444; color: #ffffff; }
+[data-theme="ink"] .btn-guide-alert:hover { background: #b91c1c; border-color: #f87171; color: #ffffff; }
+
+/* Offline User Guide Modal */
+.guide-backdrop {
+  position: fixed;
+  inset: 0;
+  background: rgba(15, 17, 23, 0.62);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 16px;
+  z-index: 90;
+}
+
+.guide-dialog {
+  width: 100%;
+  max-width: 820px;
+  max-height: 88vh;
+  display: flex;
+  flex-direction: column;
+  background: var(--surface);
+  color: var(--ink);
+  border: 1px solid var(--border-strong);
+  border-radius: var(--radius-lg);
+  box-shadow: var(--shadow-md);
+  overflow: hidden;
+}
+
+.guide-head {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 16px 20px;
+  background: var(--surface-2);
+  border-bottom: 1px solid var(--border);
+}
+
+.guide-title { margin: 0; font-size: 1.05rem; font-weight: 700; color: var(--ink); }
+.guide-sub { margin: 3px 0 0; font-size: 0.8rem; color: var(--muted); }
+
+.guide-body {
+  padding: 18px 20px;
+  overflow-y: auto;
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+  font-size: 0.86rem;
+  line-height: 1.6;
+}
+
+.guide-core-box {
+  padding: 12px 14px;
+  border-radius: var(--radius-md);
+  border-left: 4px solid var(--sop);
+  background: var(--sop-soft);
+  color: var(--ink);
+  font-size: 0.84rem;
+}
+
+.guide-section {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  padding-top: 10px;
+  border-top: 1px solid var(--border);
+}
+.guide-section:first-child { border-top: none; padding-top: 0; }
+.guide-section h3 { margin: 0; font-size: 0.94rem; font-weight: 700; color: var(--ink); }
+.guide-lead { margin: 0; color: var(--ink-2); font-size: 0.83rem; }
+
+.guide-table-wrap { width: 100%; overflow-x: auto; }
+.guide-table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 0.81rem;
+  background: var(--surface);
+}
+.guide-table th, .guide-table td {
+  border: 1px solid var(--border);
+  padding: 8px 10px;
+  text-align: left;
+  vertical-align: top;
+}
+.guide-table th {
+  background: var(--surface-2);
+  font-weight: 700;
+  color: var(--ink);
+}
+.guide-table td { color: var(--ink-2); }
+
+.guide-list { margin: 0; padding-left: 20px; display: flex; flex-direction: column; gap: 6px; color: var(--ink-2); }
+.guide-list strong { color: var(--ink); }
+
+.guide-callout {
+  padding: 10px 12px;
+  border-radius: var(--radius-sm);
+  border: 1px solid var(--border-strong);
+  background: var(--surface-2);
+  font-size: 0.82rem;
+  color: var(--ink-2);
+}
+.guide-callout.tone-sop { border-color: var(--sop); background: var(--sop-soft); color: var(--ink); }
+.guide-callout.tone-warn { border-color: var(--heuristic); background: var(--heuristic-soft); color: var(--ink); }
+.guide-callout.tone-ok { border-color: var(--ok); background: var(--ok-soft); color: var(--ink); }
+
+.guide-foot {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  padding: 12px 20px;
+  background: var(--surface-2);
+  border-top: 1px solid var(--border);
+}
+.guide-foot-note { font-size: 0.76rem; color: var(--muted); }
+
 .hidden { display: none !important; }
 
 /* Print Mode (Executive / Field Handoff Sheet) */
 @media print {
   body { background: #fff; color: #000; }
-  .topbar-actions, .preset-bar, .console-actions, .dlp-bar, .persona-tabs, .host-tabs, .toast { display: none !important; }
+  .topbar-actions, .preset-bar, .console-actions, .dlp-bar, .quality-warn-bar, .persona-tabs, .host-tabs, .toast, .guide-backdrop { display: none !important; }
   .main-grid { grid-template-columns: 1fr; }
   .card, .console-card, .audit-footer { box-shadow: none; break-inside: avoid; }
   .console-card { background: #fff; color: #000; border: 1px solid #999; }
@@ -706,6 +860,7 @@ input[type="range"] { width: 100%; accent-color: var(--accent); cursor: pointer;
         </div>
       </div>
       <div class="topbar-actions">
+        <button type="button" class="btn btn-guide-alert hidden" id="btnUserGuide" aria-haspopup="dialog" title="อ่านคู่มือวิธีใช้และการกรอกข้อมูล">📖 คู่มือวิธีใช้</button>
         <span class="badge" id="topbarAuditPill">v0.0.0</span>
         <button type="button" class="btn btn-danger-ghost" id="btnClearSession" title="ล้างข้อมูลทั้งหมดในหน่วยความจำทันที">🧹 Clear Session</button>
         <button type="button" class="btn" id="btnPrint" title="พิมพ์ใบสรุปหน้าเดียว">🖨 Print</button>
@@ -797,6 +952,11 @@ input[type="range"] { width: 100%; accent-color: var(--accent); cursor: pointer;
         <span class="dlp-status" id="dlpStatus">ไม่พบข้อมูลอ่อนไหวตามแพทเทิร์นพื้นฐาน</span>
       </div>
 
+      <div class="quality-warn-bar hidden" id="inputQualityWarn" role="status" aria-live="polite">
+        <span id="inputQualityWarnText"></span>
+        <button type="button" class="quality-warn-link hidden" id="btnWarnOpenGuide">📖 ดูคู่มือวิธีใช้</button>
+      </div>
+
       <pre class="prompt-box" id="promptPreview" tabindex="0"></pre>
 
       <div class="console-actions">
@@ -818,6 +978,23 @@ input[type="range"] { width: 100%; accent-color: var(--accent); cursor: pointer;
         โค้ดคุมความแม่นยำและขอบเขต มนุษย์คุมเจตจำนงและสิทธิ์ตัดสินใจสุดท้าย AI ช่วยสังเคราะห์มุมมอง
       </div>
     </footer>
+  </div>
+
+  <div class="guide-backdrop hidden" id="guideModal" role="dialog" aria-modal="true" aria-labelledby="guideModalTitle">
+    <div class="guide-dialog">
+      <div class="guide-head">
+        <div>
+          <h2 class="guide-title" id="guideModalTitle">คู่มือวิธีใช้</h2>
+          <p class="guide-sub" id="guideModalSub"></p>
+        </div>
+        <button type="button" class="btn" id="btnCloseGuide" aria-label="ปิดคู่มือ">✕ ปิด</button>
+      </div>
+      <div class="guide-body" id="guideModalBody"></div>
+      <div class="guide-foot">
+        <span class="guide-foot-note" id="guideModalFooterNote"></span>
+        <button type="button" class="btn btn-guide-alert" id="btnCloseGuideBottom">เข้าใจแล้ว · กลับไปกรอกข้อมูล</button>
+      </div>
+    </div>
   </div>
 
   <div class="toast" id="toast" role="status" aria-live="polite"></div>
@@ -1473,7 +1650,16 @@ window.HARNESS_CARTRIDGE = {
       if (field.omitIfEmpty && isEmpty) return;
       let display = "";
       if (Array.isArray(val)) {
-        display = val.length ? val.join(", ") : "ไม่มี";
+        if (!val.length) {
+          display = "ไม่มี";
+        } else if (!isCopilot && Array.isArray(field.options) && field.options.length) {
+          display = val.map((v) => {
+            const opt = field.options.find((o) => String(o.value) === String(v));
+            return opt ? opt.label : String(v);
+          }).join(" | ");
+        } else {
+          display = val.join(", ");
+        }
       } else if (typeof val === "boolean") {
         display = val ? "ใช่" : "ไม่ใช่";
       } else if (field.type === "select" || field.type === "segmented") {
@@ -1854,6 +2040,31 @@ window.HARNESS_CARTRIDGE = {
     const len = dlp.text.length;
     const copilotNote = state.host === "copilot" ? (len <= 2500 ? " · ✓ Copilot Budget" : " · ⚠ >2,500 chars") : "";
     $("promptCharMeta").textContent = `~${len.toLocaleString("en-US")} chars${copilotNote}`;
+
+    // Anti-Garbage-In signal (domain-agnostic check on primary narrative textarea)
+    const warnBar = $("inputQualityWarn");
+    const warnTxt = $("inputQualityWarnText");
+    const warnBtn = $("btnWarnOpenGuide");
+    if (warnBar && warnTxt) {
+      const primaryTa = (CARTRIDGE.inputs || []).find((f) => f.type === "textarea");
+      if (primaryTa) {
+        const taVal = String(state.values[primaryTa.id] || "").trim();
+        if (taVal.length === 0) {
+          warnTxt.textContent = `⚠ ยังไม่ได้กรอกช่อง "${primaryTa.label}" — AI จะสแกนจุดบอดแฝงได้จำกัด`;
+          warnBar.classList.remove("hidden");
+        } else if (taVal.length < 25) {
+          warnTxt.textContent = `⚠ ช่อง "${primaryTa.label}" ค่อนข้างสั้น (${taVal.length} ตัวอักษร) — ลองเล่าบริบทเพิ่มเพื่อให้ AI จับจุดบอดได้แม่นขึ้น`;
+          warnBar.classList.remove("hidden");
+        } else {
+          warnBar.classList.add("hidden");
+        }
+        if (warnBtn) {
+          warnBtn.classList.toggle("hidden", !(CARTRIDGE.userGuide && typeof CARTRIDGE.userGuide === "object"));
+        }
+      } else {
+        warnBar.classList.add("hidden");
+      }
+    }
   }
 
   async function copyToClipboard(text, successMsg) {
@@ -1991,6 +2202,88 @@ window.HARNESS_CARTRIDGE = {
       const md = buildStewardMarkdown(state.lastEval, dlp);
       copyToClipboard(md, "คัดลอก Steward Log (.md) สำหรับ living-context-steward แล้ว!");
     });
+
+    const openGuide = () => {
+      const modal = $("guideModal");
+      if (modal) modal.classList.remove("hidden");
+    };
+    const closeGuide = () => {
+      const modal = $("guideModal");
+      if (modal) modal.classList.add("hidden");
+    };
+
+    const btnGuide = $("btnUserGuide");
+    if (btnGuide) btnGuide.addEventListener("click", openGuide);
+    const btnWarnGuide = $("btnWarnOpenGuide");
+    if (btnWarnGuide) btnWarnGuide.addEventListener("click", openGuide);
+    const btnClose = $("btnCloseGuide");
+    if (btnClose) btnClose.addEventListener("click", closeGuide);
+    const btnCloseBottom = $("btnCloseGuideBottom");
+    if (btnCloseBottom) btnCloseBottom.addEventListener("click", closeGuide);
+    const modal = $("guideModal");
+    if (modal) {
+      modal.addEventListener("click", (e) => {
+        if (e.target === modal) closeGuide();
+      });
+    }
+    if (typeof window.addEventListener === "function") {
+      window.addEventListener("keydown", (e) => {
+        if (e && e.key === "Escape") closeGuide();
+      });
+    }
+  }
+
+  function renderUserGuide() {
+    const guide = CARTRIDGE.userGuide;
+    const btn = $("btnUserGuide");
+    const modal = $("guideModal");
+    if (!btn || !modal) return;
+    if (!guide || typeof guide !== "object") {
+      btn.classList.add("hidden");
+      return;
+    }
+
+    btn.textContent = guide.buttonLabel || "📖 คู่มือวิธีใช้";
+    btn.classList.remove("hidden");
+    if ($("guideModalTitle")) $("guideModalTitle").textContent = guide.title || "คู่มือวิธีใช้";
+    if ($("guideModalSub")) $("guideModalSub").textContent = guide.subtitle || "";
+    if ($("guideModalFooterNote")) $("guideModalFooterNote").textContent = guide.footerNote || "";
+
+    const parts = [];
+    if (guide.corePrinciple) {
+      parts.push(`<div class="guide-core-box"><strong>หลักการสำคัญ:</strong> ${esc(guide.corePrinciple)}</div>`);
+    }
+
+    (guide.sections || []).forEach((sec) => {
+      if (!sec) return;
+      const inner = [];
+      if (sec.heading) inner.push(`<h3>${esc(sec.heading)}</h3>`);
+      if (sec.lead) inner.push(`<p class="guide-lead">${esc(sec.lead)}</p>`);
+      if (sec.table && Array.isArray(sec.table.headers) && Array.isArray(sec.table.rows)) {
+        const ths = sec.table.headers.map((h) => `<th>${esc(h)}</th>`).join("");
+        const trs = sec.table.rows
+          .map((row) => `<tr>${(row || []).map((cell) => `<td>${esc(cell)}</td>`).join("")}</tr>`)
+          .join("");
+        inner.push(`<div class="guide-table-wrap"><table class="guide-table"><thead><tr>${ths}</tr></thead><tbody>${trs}</tbody></table></div>`);
+      }
+      if (Array.isArray(sec.items) && sec.items.length) {
+        const tag = sec.ordered ? "ol" : "ul";
+        const lis = sec.items.map((item) => {
+          if (typeof item === "string") return `<li>${esc(item)}</li>`;
+          const lbl = item.label ? `<strong>${esc(item.label)}:</strong> ` : "";
+          return `<li>${lbl}${esc(item.text || "")}</li>`;
+        }).join("");
+        inner.push(`<${tag} class="guide-list">${lis}</${tag}>`);
+      }
+      if (sec.callout && sec.callout.text) {
+        const tone = sec.callout.tone ? ` tone-${esc(sec.callout.tone)}` : "";
+        const lbl = sec.callout.label ? `<strong>${esc(sec.callout.label)}:</strong> ` : "";
+        inner.push(`<div class="guide-callout${tone}">${lbl}${esc(sec.callout.text)}</div>`);
+      }
+      parts.push(`<section class="guide-section">${inner.join("")}</section>`);
+    });
+
+    if ($("guideModalBody")) $("guideModalBody").innerHTML = parts.join("");
   }
 
   // Expose pure test helpers for headless verification without touching DOM internals
@@ -2005,6 +2298,7 @@ window.HARNESS_CARTRIDGE = {
 
   resetValuesToDefaults();
   renderStaticShellMeta();
+  renderUserGuide();
   renderPresets();
   renderForm();
   renderPersonaTabs();

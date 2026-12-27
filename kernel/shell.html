@@ -20,6 +20,7 @@
         </div>
       </div>
       <div class="topbar-actions">
+        <button type="button" class="btn btn-guide-alert hidden" id="btnUserGuide" aria-haspopup="dialog" title="อ่านคู่มือวิธีใช้และการกรอกข้อมูล">📖 คู่มือวิธีใช้</button>
         <span class="badge" id="topbarAuditPill">v0.0.0</span>
         <button type="button" class="btn btn-danger-ghost" id="btnClearSession" title="ล้างข้อมูลทั้งหมดในหน่วยความจำทันที">🧹 Clear Session</button>
         <button type="button" class="btn" id="btnPrint" title="พิมพ์ใบสรุปหน้าเดียว">🖨 Print</button>
@@ -111,6 +112,11 @@
         <span class="dlp-status" id="dlpStatus">ไม่พบข้อมูลอ่อนไหวตามแพทเทิร์นพื้นฐาน</span>
       </div>
 
+      <div class="quality-warn-bar hidden" id="inputQualityWarn" role="status" aria-live="polite">
+        <span id="inputQualityWarnText"></span>
+        <button type="button" class="quality-warn-link hidden" id="btnWarnOpenGuide">📖 ดูคู่มือวิธีใช้</button>
+      </div>
+
       <pre class="prompt-box" id="promptPreview" tabindex="0"></pre>
 
       <div class="console-actions">
@@ -132,6 +138,23 @@
         โค้ดคุมความแม่นยำและขอบเขต มนุษย์คุมเจตจำนงและสิทธิ์ตัดสินใจสุดท้าย AI ช่วยสังเคราะห์มุมมอง
       </div>
     </footer>
+  </div>
+
+  <div class="guide-backdrop hidden" id="guideModal" role="dialog" aria-modal="true" aria-labelledby="guideModalTitle">
+    <div class="guide-dialog">
+      <div class="guide-head">
+        <div>
+          <h2 class="guide-title" id="guideModalTitle">คู่มือวิธีใช้</h2>
+          <p class="guide-sub" id="guideModalSub"></p>
+        </div>
+        <button type="button" class="btn" id="btnCloseGuide" aria-label="ปิดคู่มือ">✕ ปิด</button>
+      </div>
+      <div class="guide-body" id="guideModalBody"></div>
+      <div class="guide-foot">
+        <span class="guide-foot-note" id="guideModalFooterNote"></span>
+        <button type="button" class="btn btn-guide-alert" id="btnCloseGuideBottom">เข้าใจแล้ว · กลับไปกรอกข้อมูล</button>
+      </div>
+    </div>
   </div>
 
   <div class="toast" id="toast" role="status" aria-live="polite"></div>

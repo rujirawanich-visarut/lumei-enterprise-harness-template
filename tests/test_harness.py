@@ -330,10 +330,16 @@ const kernSrc = html.match(/<script id="kernelScript">([\\s\\S]*?)<\\/script>/)[
 const els = new Map();
 function makeEl(id) {{
   const listeners = {{}};
+  const classes = new Set(["btnUserGuide", "guideModal", "inputQualityWarn", "btnWarnOpenGuide"].includes(id) ? ["hidden"] : []);
   return {{
     id, textContent: "", innerHTML: "", className: "", value: "", checked: true,
     dataset: {{}}, style: {{}}, listeners,
-    classList: {{ add(){{}}, remove(){{}}, toggle(){{}}, contains(){{ return false; }} }},
+    classList: {{
+      add(c){{ classes.add(c); }},
+      remove(c){{ classes.delete(c); }},
+      toggle(c, f){{ if (f === undefined) {{ classes.has(c) ? classes.delete(c) : classes.add(c); }} else if (f) classes.add(c); else classes.delete(c); }},
+      contains(c){{ return classes.has(c); }}
+    }},
     setAttribute(){{}},
     addEventListener(type, fn){{ (listeners[type] = listeners[type] || []).push(fn); }},
     querySelectorAll(){{ return []; }}
@@ -368,7 +374,29 @@ const personaKeys = Object.keys(win.HARNESS_CARTRIDGE.personas);
 
 assert.strictEqual(K.getState().integrity.status, "verified");
 
-// 1. Preset 0: Sour Crude Tank Cleaning (Cat A 1.5x, GATE-01/03/04/07 + 7 DLP redactions)
+// 0. Red User Guide button is visible and opens/closes modal with Input Awareness content
+const btnGuide = els.get("btnUserGuide");
+const guideModal = els.get("guideModal");
+assert.strictEqual(btnGuide.classList.contains("hidden"), false, "Expected btnUserGuide to be visible");
+assert.strictEqual(guideModal.classList.contains("hidden"), true, "Expected guideModal closed initially");
+assert.ok(els.get("guideModalBody").innerHTML.includes("Garbage In"));
+assert.ok(els.get("guideModalBody").innerHTML.includes("Unknown Unknowns"));
+(btnGuide.listeners["click"] || []).forEach(fn => fn());
+assert.strictEqual(guideModal.classList.contains("hidden"), false, "Expected guideModal open after click");
+(els.get("btnCloseGuide").listeners["click"] || []).forEach(fn => fn());
+assert.strictEqual(guideModal.classList.contains("hidden"), true, "Expected guideModal closed after close button");
+
+// 0b. Anti-Garbage-In warning bar triggers on empty/short jobScope and hides on detailed jobScope
+const warnBar = els.get("inputQualityWarn");
+assert.strictEqual(warnBar.classList.contains("hidden"), false, "Expected warning bar on empty default jobScope");
+assert.strictEqual(els.get("btnWarnOpenGuide").classList.contains("hidden"), false, "Expected guide shortcut inside warning bar");
+const formInputListeners0 = els.get("harnessForm").listeners["input"] || [];
+formInputListeners0.forEach(fn => fn({{ target: {{ dataset: {{ field: "jobScope" }}, value: "เปลี่ยนวาล์ว" }} }}));
+assert.strictEqual(warnBar.classList.contains("hidden"), false, "Expected warning bar on short jobScope (<25 chars)");
+formInputListeners0.forEach(fn => fn({{ target: {{ dataset: {{ field: "jobScope" }}, value: presets[0].values.jobScope }} }}));
+assert.strictEqual(warnBar.classList.contains("hidden"), true, "Expected warning bar hidden on detailed jobScope");
+
+// 1. Preset 0: Sour Crude Tank Cleaning (Cat A 1.5x, GATE-01/03/04/07 + 7 DLP redactions + readable General LLM flags)
 Object.assign(K.getState().values, presets[0].values);
 const ev0 = K.runDeterministicEngine();
 assert.strictEqual(ev0.readiness.level, 1);
@@ -381,6 +409,9 @@ assert.ok(ev0.interferenceHints.some(h => h.id === "GATE_07_FATIGUE_DERMAL_VETO"
 
 const raw0 = K.buildRawPrompt(ev0);
 assert.ok(raw0.includes("[Appendix Note — Domain & Epistemic Primer]"));
+assert.ok(raw0.includes("Unflagged != Safe"));
+assert.ok(raw0.includes("H₂SO₄ >70% (Carbon Steel >1.2 m/s)"));
+assert.ok(raw0.includes("GATE-04: ถัง Sour/H₂S ขาด Wet Containment + KMnO₄ Wash"), "General LLM mode should render human-readable flag labels");
 const dlp0 = K.scanAndRedact(raw0, true, win.HARNESS_CARTRIDGE.sensitivePatterns);
 assert.ok(dlp0.total >= 7, "Expected >=7 DLP redactions, got " + dlp0.total);
 assert.ok(!dlp0.text.includes("ISBL-04"));

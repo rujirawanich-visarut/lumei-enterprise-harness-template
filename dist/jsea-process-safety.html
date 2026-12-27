@@ -585,6 +585,34 @@ input[type="range"] { width: 100%; accent-color: var(--accent); cursor: pointer;
 .dlp-status { font-family: var(--font-mono); font-size: 0.74rem; color: #a7ebc0; }
 .dlp-status.has-redactions { color: #fbbf24; }
 
+.quality-warn-bar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  padding: 8px 12px;
+  margin-bottom: 10px;
+  border-radius: var(--radius-sm);
+  border: 1px solid rgba(251, 191, 36, 0.55);
+  background: rgba(251, 191, 36, 0.14);
+  color: #fde68a;
+  font-size: 0.78rem;
+  font-weight: 600;
+}
+
+.quality-warn-link {
+  border: 1px solid #f87171;
+  background: #b91c1c;
+  color: #ffffff;
+  border-radius: 999px;
+  padding: 3px 10px;
+  font-size: 0.73rem;
+  font-weight: 700;
+  cursor: pointer;
+}
+.quality-warn-link:hover { background: #991b1b; }
+
 .prompt-box {
   width: 100%;
   min-height: 250px;
@@ -682,12 +710,138 @@ input[type="range"] { width: 100%; accent-color: var(--accent); cursor: pointer;
 
 .toast.show { opacity: 1; transform: translateX(-50%) translateY(0); }
 
+.btn-guide-alert {
+  background: #b91c1c;
+  border-color: #991b1b;
+  color: #ffffff;
+  font-weight: 700;
+}
+.btn-guide-alert:hover { background: #991b1b; border-color: #7f1d1d; color: #ffffff; }
+[data-theme="ink"] .btn-guide-alert { background: #dc2626; border-color: #ef4444; color: #ffffff; }
+[data-theme="ink"] .btn-guide-alert:hover { background: #b91c1c; border-color: #f87171; color: #ffffff; }
+
+/* Offline User Guide Modal */
+.guide-backdrop {
+  position: fixed;
+  inset: 0;
+  background: rgba(15, 17, 23, 0.62);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 16px;
+  z-index: 90;
+}
+
+.guide-dialog {
+  width: 100%;
+  max-width: 820px;
+  max-height: 88vh;
+  display: flex;
+  flex-direction: column;
+  background: var(--surface);
+  color: var(--ink);
+  border: 1px solid var(--border-strong);
+  border-radius: var(--radius-lg);
+  box-shadow: var(--shadow-md);
+  overflow: hidden;
+}
+
+.guide-head {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 16px 20px;
+  background: var(--surface-2);
+  border-bottom: 1px solid var(--border);
+}
+
+.guide-title { margin: 0; font-size: 1.05rem; font-weight: 700; color: var(--ink); }
+.guide-sub { margin: 3px 0 0; font-size: 0.8rem; color: var(--muted); }
+
+.guide-body {
+  padding: 18px 20px;
+  overflow-y: auto;
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+  font-size: 0.86rem;
+  line-height: 1.6;
+}
+
+.guide-core-box {
+  padding: 12px 14px;
+  border-radius: var(--radius-md);
+  border-left: 4px solid var(--sop);
+  background: var(--sop-soft);
+  color: var(--ink);
+  font-size: 0.84rem;
+}
+
+.guide-section {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  padding-top: 10px;
+  border-top: 1px solid var(--border);
+}
+.guide-section:first-child { border-top: none; padding-top: 0; }
+.guide-section h3 { margin: 0; font-size: 0.94rem; font-weight: 700; color: var(--ink); }
+.guide-lead { margin: 0; color: var(--ink-2); font-size: 0.83rem; }
+
+.guide-table-wrap { width: 100%; overflow-x: auto; }
+.guide-table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 0.81rem;
+  background: var(--surface);
+}
+.guide-table th, .guide-table td {
+  border: 1px solid var(--border);
+  padding: 8px 10px;
+  text-align: left;
+  vertical-align: top;
+}
+.guide-table th {
+  background: var(--surface-2);
+  font-weight: 700;
+  color: var(--ink);
+}
+.guide-table td { color: var(--ink-2); }
+
+.guide-list { margin: 0; padding-left: 20px; display: flex; flex-direction: column; gap: 6px; color: var(--ink-2); }
+.guide-list strong { color: var(--ink); }
+
+.guide-callout {
+  padding: 10px 12px;
+  border-radius: var(--radius-sm);
+  border: 1px solid var(--border-strong);
+  background: var(--surface-2);
+  font-size: 0.82rem;
+  color: var(--ink-2);
+}
+.guide-callout.tone-sop { border-color: var(--sop); background: var(--sop-soft); color: var(--ink); }
+.guide-callout.tone-warn { border-color: var(--heuristic); background: var(--heuristic-soft); color: var(--ink); }
+.guide-callout.tone-ok { border-color: var(--ok); background: var(--ok-soft); color: var(--ink); }
+
+.guide-foot {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  padding: 12px 20px;
+  background: var(--surface-2);
+  border-top: 1px solid var(--border);
+}
+.guide-foot-note { font-size: 0.76rem; color: var(--muted); }
+
 .hidden { display: none !important; }
 
 /* Print Mode (Executive / Field Handoff Sheet) */
 @media print {
   body { background: #fff; color: #000; }
-  .topbar-actions, .preset-bar, .console-actions, .dlp-bar, .persona-tabs, .host-tabs, .toast { display: none !important; }
+  .topbar-actions, .preset-bar, .console-actions, .dlp-bar, .quality-warn-bar, .persona-tabs, .host-tabs, .toast, .guide-backdrop { display: none !important; }
   .main-grid { grid-template-columns: 1fr; }
   .card, .console-card, .audit-footer { box-shadow: none; break-inside: avoid; }
   .console-card { background: #fff; color: #000; border: 1px solid #999; }
@@ -706,6 +860,7 @@ input[type="range"] { width: 100%; accent-color: var(--accent); cursor: pointer;
         </div>
       </div>
       <div class="topbar-actions">
+        <button type="button" class="btn btn-guide-alert hidden" id="btnUserGuide" aria-haspopup="dialog" title="อ่านคู่มือวิธีใช้และการกรอกข้อมูล">📖 คู่มือวิธีใช้</button>
         <span class="badge" id="topbarAuditPill">v0.0.0</span>
         <button type="button" class="btn btn-danger-ghost" id="btnClearSession" title="ล้างข้อมูลทั้งหมดในหน่วยความจำทันที">🧹 Clear Session</button>
         <button type="button" class="btn" id="btnPrint" title="พิมพ์ใบสรุปหน้าเดียว">🖨 Print</button>
@@ -797,6 +952,11 @@ input[type="range"] { width: 100%; accent-color: var(--accent); cursor: pointer;
         <span class="dlp-status" id="dlpStatus">ไม่พบข้อมูลอ่อนไหวตามแพทเทิร์นพื้นฐาน</span>
       </div>
 
+      <div class="quality-warn-bar hidden" id="inputQualityWarn" role="status" aria-live="polite">
+        <span id="inputQualityWarnText"></span>
+        <button type="button" class="quality-warn-link hidden" id="btnWarnOpenGuide">📖 ดูคู่มือวิธีใช้</button>
+      </div>
+
       <pre class="prompt-box" id="promptPreview" tabindex="0"></pre>
 
       <div class="console-actions">
@@ -820,12 +980,29 @@ input[type="range"] { width: 100%; accent-color: var(--accent); cursor: pointer;
     </footer>
   </div>
 
+  <div class="guide-backdrop hidden" id="guideModal" role="dialog" aria-modal="true" aria-labelledby="guideModalTitle">
+    <div class="guide-dialog">
+      <div class="guide-head">
+        <div>
+          <h2 class="guide-title" id="guideModalTitle">คู่มือวิธีใช้</h2>
+          <p class="guide-sub" id="guideModalSub"></p>
+        </div>
+        <button type="button" class="btn" id="btnCloseGuide" aria-label="ปิดคู่มือ">✕ ปิด</button>
+      </div>
+      <div class="guide-body" id="guideModalBody"></div>
+      <div class="guide-foot">
+        <span class="guide-foot-note" id="guideModalFooterNote"></span>
+        <button type="button" class="btn btn-guide-alert" id="btnCloseGuideBottom">เข้าใจแล้ว · กลับไปกรอกข้อมูล</button>
+      </div>
+    </div>
+  </div>
+
   <div class="toast" id="toast" role="status" aria-live="polite"></div>
 
   <!-- Optional Packed Assets Bundle -->
   <script>
 window.HARNESS_ASSETS = window.HARNESS_ASSETS || {};
-window.__EXPECTED_RULES_SHA256__ = "75e97a03a2d8e0d7f9b8dfb339ac0f3d7f03bcc49d1153dd1b688ffb4663ef05";
+window.__EXPECTED_RULES_SHA256__ = "495d4b5c74f20160f9016d21dfe72aa5679151ba901c7674c15cdb83b3ab30c3";
 // No raster assets bundled (Pure Inline SVG mode)
   </script>
 
@@ -845,7 +1022,7 @@ window.HARNESS_CARTRIDGE = {
     shortCode: "JSEA",
     title: "JSEA Safety & Safeguard Challenge (General Baseline)",
     subtitle: "Offline Zero-Local-Context Edition · คัดกรองจุดบอดอันตรายและท้าทายมาตรการด้วยหลักความปลอดภัยสากล (พร้อมจุดต่อขยาย Local Context)",
-    ruleVersion: "1.5.1",
+    ruleVersion: "1.5.2",
     effectiveDate: "2026-12-27",
     owner: "Safety / Area Supervisor (Calibrate per site)",
     defaultEpistemicNotice: "General Baseline (ยังไม่ผูก SOP เฉพาะโรงงาน) — ช่วยคัดกรองจุดบอด JSEA ห้ามใช้แทน PTW หรือการอนุมัติเริ่มงานจริง"
@@ -1246,15 +1423,74 @@ window.HARNESS_CARTRIDGE = {
 
   contextAppendix: {
     general: [
-      "Zero-Local-Context Discipline: คุณคือ Stateless AI ที่ยังไม่เห็น SOP, P&ID หรือขีดจำกัดเฉพาะพื้นที่ — ติดป้าย [FACT] (เฉพาะอินพุตและค่าคำนวณด้านบน), [AI_HYPOTHESIS] (ข้อสังเกตจากหลักความปลอดภัยสากล), และ [EVIDENCE_GAP] (ข้อมูลที่ขาด ห้ามแต่งเลข OEL/IDLH, รหัสวาล์ว, หรือชื่อระเบียบบริษัทขึ้นเอง)",
+      "Zero-Local-Context & Input Sync (Unflagged != Safe): คุณคือ Stateless AI ที่ยังไม่เห็น SOP, P&ID หรือขีดจำกัดเฉพาะพื้นที่ และผู้ใช้ได้รับคำแนะนำว่าหากไม่แน่ใจ Red Flags ไม่ต้องฝืนติ๊กแต่ให้เล่าใน jobScope แทน — ดังนั้นให้สแกนเรื่องเล่าใน jobScope หาจุดบอดแฝงเสมอ และติดป้าย [FACT] (เฉพาะอินพุตและค่าคำนวณด้านบน), [AI_HYPOTHESIS] (ข้อสังเกตจากหลักความปลอดภัยสากล), และ [EVIDENCE_GAP] (ข้อมูลที่ขาด ห้ามแต่งเลข OEL/IDLH, รหัสวาล์ว, หรือชื่อระเบียบบริษัทขึ้นเอง)",
       "JSEA Blind-Spot Scan (5 มุมที่หน้างานมักพลาด): ตรวจ (a) พลังงานกักเก็บ/สารตกค้าง/ตะกอนที่ปล่อยก๊าซเมื่อถูกกวน (b) ขอบเขตระบบต้นทาง–ปลายทางและงานข้างเคียง (SIMOPS) (c) จุดสัมผัส/Line-of-Fire (d) การใช้ค่าอ้างอิงจากระบบหรือประสบการณ์เดิมแทนการวัดตรงจุดทำงานจริง (e) ความพร้อมการอพยพและกู้ภัยจริง",
       "Safeguard Challenge: ท้าทายตามลำดับชั้น Elimination > Substitution > Engineering > Admin > PPE และถามเสมอว่า 'ถ้ามาตรการชั้นแรกพลาด มีด่านอิสระชั้นถัดไปที่ไม่พังพร้อมกัน (Common-Cause Failure) หรือไม่?'",
       "Hard-Stop Table Rule: หากติด [SOP / HARD GATE] (Level 1) ห้ามเขียนตารางที่อ่านเหมือนพร้อมเริ่มงาน — ให้ติดป้าย [HOLD POINT — ห้ามเริ่มงาน] ในขั้นตอนที่ติดเงื่อนไข พร้อมระบุหลักฐานปลดล็อกและผู้มีอำนาจอนุมัติ",
       "Local Context Hooks: ปิดท้ายในส่วน Yield ด้วย [LOCAL CONTEXT HOOKS] 2–3 รายการที่เฉพาะเจาะจง (เช่น เกณฑ์ Isolation ประจำไซต์, ตาราง SDS/OEL ของสารจริง, ประวัติ Near-Miss อุปกรณ์, หรือแผนกู้ภัยพื้นที่) เพื่อให้ทีมเห็นภาพว่าหากเติม Local Context จะปิดช่องว่างได้แม่นขึ้นอย่างไร"
     ],
     copilot: [
-      "ติดป้าย [FACT]/[AI_HYPOTHESIS]/[EVIDENCE_GAP] ห้ามเดา SOP/ค่าก๊าซเอง · ตรวจพลังงานตกค้าง, SIMOPS, Hierarchy of Controls",
-      "หากติด Hard Gate ให้ติด [HOLD POINT — ห้ามเริ่มงาน] ในตาราง + ปิดท้าย [LOCAL CONTEXT HOOKS] 2–3 ชิ้น"
+      "ติด [FACT]/[AI_HYPOTHESIS]/[EVIDENCE_GAP] ห้ามเดา SOP · ไม่ติ๊ก Red Flag≠ปลอดภัย สแกน jobScope หาพลังงานตกค้าง/SIMOPS/Hierarchy",
+      "ติด Hard Gate ให้ใส่ [HOLD POINT — ห้ามเริ่มงาน] + [LOCAL CONTEXT HOOKS] 2–3 ชิ้น"
+    ]
+  },
+
+  userGuide: {
+    buttonLabel: "📖 คู่มือวิธีใช้ (Input Guide)",
+    title: "คู่มือการกรอกข้อมูลหน้างาน (Input Awareness — General Baseline)",
+    subtitle: "JSEA Safety & Safeguard Challenge (v1.5.2) · กรอกเท่าที่รู้จริง เพื่อให้ระบบจับจุดบอดได้แม่นยำ",
+    corePrinciple: "เครื่องมือนี้ไม่ได้ออกแบบมาเพื่อ 'ให้คะแนนผ่าน' แต่เพื่อ 'จับจุดบอดก่อนลงมือทำงาน' — โค้ด (Symbolic Brain) ล็อกประตูหยุดงาน GATE-01..03 ตามค่าที่คุณกรอก ส่วน AI (Neural Brain) อ่านเรื่องเล่าในช่องงานเพื่อหาจุดบอดที่คุณอาจไม่รู้ตัว ดังนั้น Garbage In = Garbage Out: กรอกอย่างซื่อสัตย์ต่อความไม่รู้เสมอ",
+    footerNote: "General Baseline (Zero-Local-Context) · ไม่ใช่ PTW และไม่ใช่อำนาจอนุมัติเริ่มงาน",
+    sections: [
+      {
+        heading: "1. ลำดับความซีเรียสของช่องข้อมูล (3 ระดับ)",
+        table: {
+          headers: ["ระดับความสำคัญ", "ช่องข้อมูล", "วิธีปฏิบัติที่ถูกต้อง"],
+          rows: [
+            [
+              "🔴 ระดับ 1: หัวใจของระบบ",
+              "ชื่องาน ขั้นตอน และพลังงาน/สาร (jobScope) · Red Flags เท่าที่เห็น",
+              "เล่าความจริงหน้างานให้ครบ 5 มิติในช่องนี้ แม้ไม่แน่ใจว่าจะติ๊ก Red Flags ข้อไหน AI จะช่วยสแกนหาจุดบอดแฝงจากเรื่องเล่าของคุณให้"
+            ],
+            [
+              "🟠 ระดับ 2: ซื่อสัตย์ต่อความจริง (ไม่เห็น = กดต่ำ)",
+              "Isolation · 4 แกนความพร้อม (Info, Safeguards, Field) · Severity · Energy",
+              "ห้ามกด 3–5 เพราะเดาว่า 'น่าจะมี' ถ้ายังไม่เห็นเอกสาร ยังไม่ใส่ Blind จริง หรือยังไม่วัดก๊าซ ให้กด 1–2 เพื่อให้ระบบตั้ง Hold Point"
+            ],
+            [
+              "🟢 ระดับ 3: ทางเลือกเสริม (ไม่รู้ = เว้นว่าง)",
+              "บริบทหน้างาน / Local Context (siteContext)",
+              "เว้นว่างได้หากยังไม่มี Local Context · หากกรอก รหัส PTW/แบบแปลน/Tag/อีเมล/เบอร์โทรจะถูก Auto-Mask ก่อนคัดลอก"
+            ]
+          ]
+        }
+      },
+      {
+        heading: "2. สูตร 5 มิติในการเล่า 'ชื่องาน ขั้นตอน และพลังงาน/สาร'",
+        ordered: true,
+        items: [
+          { label: "ทำอะไร กับสาร/พลังงานอะไร", text: "เปิดท่อ, ล้างถัง, ซ่อมปั๊ม, งานไฟฟ้า/ที่สูง — มีแรงดัน ความร้อน สารเคมี หรือพลังงานตกค้างอะไร" },
+          { label: "สภาพแวดล้อมรอบจุดทำงาน", text: "พื้นที่อับอากาศ บ่อ/หลุมต่ำ ใกล้ความร้อน/จุดติดไฟ หรือมีงานข้างเคียงทำพร้อมกัน (SIMOPS) ไหม" },
+          { label: "ตัดแยกพลังงานยังไง", text: "ปิดแค่วาล์ว/สวิตช์เดี่ยว, ล็อก LOTO แล้ว หรือตัดขาดทางกายภาพ (Positive Isolation) แล้ว" },
+          { label: "มีของแทน / แก้หน้างาน / ลัดขั้นตอนไหม", text: "ใช้อะไหล่ต่างสเปก ข้ามขั้นตอนชั่วคราว หรือพึ่งพาแค่ PPE/คำเตือนปากเปล่าแทนเกราะวิศวกรรม" },
+          { label: "สภาพทีมงานและแรงกดดันเวลา", text: "ทำกะดึก ล้าสะสม หรือถูกเร่งส่งมอบงานด่วน" }
+        ]
+      },
+      {
+        heading: "3. ขั้นตอนใช้งาน 4 จังหวะ (Workflow)",
+        ordered: true,
+        items: [
+          { label: "เล่าบริบทจริงใน jobScope", text: "เขียนภาษาหน้างานตรงๆ ไม่ต้องใช้ศัพท์หรู แต่ห้ามตัดความเสี่ยงหรือข้อจำกัดออก" },
+          { label: "กรอกค่าตามสภาพจริง ณ ตอนนี้", text: "ไม่เห็นกับตา = กดต่ำ · Red Flags ไม่แน่ใจปล่อยว่างได้แล้วเล่าใน jobScope แทน" },
+          { label: "อ่านผล Symbolic Brain ก่อนก๊อป", text: "หากขึ้น Level 1 (Hard Stop) ให้หยุดและยกระดับทันที ห้ามฝืนเริ่มงาน" },
+          { label: "คัดลอก Prompt + ดู [LOCAL CONTEXT HOOKS]", text: "เลือก Persona และ General LLM หรือ M365 Copilot (≤ 2,500 chars) แล้วตรวจกล่อง Prompt Preview ก่อนวางทุกครั้ง" }
+        ],
+        callout: {
+          tone: "sop",
+          label: "Human Sovereign Boundary",
+          text: "หากคำตอบจาก AI ขัดแย้งกับค่าที่โค้ดคำนวณหรือ [SOP / HARD GATE] ให้ยึดโค้ดและระเบียบองค์กรเป็นหลัก — อำนาจอนุมัติเริ่มงานและ PTW อยู่ที่ผู้มีอำนาจหน้างานเท่านั้น"
+        }
+      }
     ]
   },
 
@@ -1270,16 +1506,16 @@ window.HARNESS_CARTRIDGE = {
     },
     technical_review: {
       label: "🔬 TECHNICAL_REVIEW Red-Team",
-      tone: "Safety Red-Teamer ท้าทาย Isolation, Hidden Dependency, Proxy-Data Bias และ Local Context Gaps",
+      tone: "Safety Red-Teamer ท้าทาย Isolation, Common-Cause, Proxy Bias และ Local Context",
       headings: [
-        "1) ขอบเขตงาน พลังงานตกค้าง และสถานะหลักฐาน (Frame)",
-        "2) ช่องโหว่ Isolation, Common-Cause Failure และ Proxy Bias (Warn)",
-        "3) หลักฐานที่ต้องตรวจเพิ่ม + Local Context ที่ควรต่อขยาย (Yield)"
+        "1) ขอบเขตงาน พลังงานตกค้าง และหลักฐาน (Frame)",
+        "2) ช่องโหว่ Isolation, Common-Cause และ Proxy Bias (Warn)",
+        "3) หลักฐานที่ต้องตรวจ + Local Context ที่ควรเติม (Yield)"
       ]
     },
     management: {
       label: "🛡️ MANAGEMENT Gatekeeper",
-      tone: "ผู้คุมพื้นที่ / Safety Lead สรุปความเสี่ยงหลัก Hold Point และเงื่อนไข Go/No-Go ก่อนลงนาม PTW แบบ BLUF",
+      tone: "ผู้คุมพื้นที่/Safety Lead สรุปความเสี่ยง Hold Point และ Go/No-Go ก่อน PTW แบบ BLUF",
       headings: [
         "1) สรุปความพร้อมงานและ Exposure คงเหลือ (Frame)",
         "2) เงื่อนไข STOP_AND_ESCALATE / ช่องว่างหลักฐานวิกฤต (Warn)",
@@ -1522,7 +1758,16 @@ window.HARNESS_CARTRIDGE = {
       if (field.omitIfEmpty && isEmpty) return;
       let display = "";
       if (Array.isArray(val)) {
-        display = val.length ? val.join(", ") : "ไม่มี";
+        if (!val.length) {
+          display = "ไม่มี";
+        } else if (!isCopilot && Array.isArray(field.options) && field.options.length) {
+          display = val.map((v) => {
+            const opt = field.options.find((o) => String(o.value) === String(v));
+            return opt ? opt.label : String(v);
+          }).join(" | ");
+        } else {
+          display = val.join(", ");
+        }
       } else if (typeof val === "boolean") {
         display = val ? "ใช่" : "ไม่ใช่";
       } else if (field.type === "select" || field.type === "segmented") {
@@ -1903,6 +2148,31 @@ window.HARNESS_CARTRIDGE = {
     const len = dlp.text.length;
     const copilotNote = state.host === "copilot" ? (len <= 2500 ? " · ✓ Copilot Budget" : " · ⚠ >2,500 chars") : "";
     $("promptCharMeta").textContent = `~${len.toLocaleString("en-US")} chars${copilotNote}`;
+
+    // Anti-Garbage-In signal (domain-agnostic check on primary narrative textarea)
+    const warnBar = $("inputQualityWarn");
+    const warnTxt = $("inputQualityWarnText");
+    const warnBtn = $("btnWarnOpenGuide");
+    if (warnBar && warnTxt) {
+      const primaryTa = (CARTRIDGE.inputs || []).find((f) => f.type === "textarea");
+      if (primaryTa) {
+        const taVal = String(state.values[primaryTa.id] || "").trim();
+        if (taVal.length === 0) {
+          warnTxt.textContent = `⚠ ยังไม่ได้กรอกช่อง "${primaryTa.label}" — AI จะสแกนจุดบอดแฝงได้จำกัด`;
+          warnBar.classList.remove("hidden");
+        } else if (taVal.length < 25) {
+          warnTxt.textContent = `⚠ ช่อง "${primaryTa.label}" ค่อนข้างสั้น (${taVal.length} ตัวอักษร) — ลองเล่าบริบทเพิ่มเพื่อให้ AI จับจุดบอดได้แม่นขึ้น`;
+          warnBar.classList.remove("hidden");
+        } else {
+          warnBar.classList.add("hidden");
+        }
+        if (warnBtn) {
+          warnBtn.classList.toggle("hidden", !(CARTRIDGE.userGuide && typeof CARTRIDGE.userGuide === "object"));
+        }
+      } else {
+        warnBar.classList.add("hidden");
+      }
+    }
   }
 
   async function copyToClipboard(text, successMsg) {
@@ -2040,6 +2310,88 @@ window.HARNESS_CARTRIDGE = {
       const md = buildStewardMarkdown(state.lastEval, dlp);
       copyToClipboard(md, "คัดลอก Steward Log (.md) สำหรับ living-context-steward แล้ว!");
     });
+
+    const openGuide = () => {
+      const modal = $("guideModal");
+      if (modal) modal.classList.remove("hidden");
+    };
+    const closeGuide = () => {
+      const modal = $("guideModal");
+      if (modal) modal.classList.add("hidden");
+    };
+
+    const btnGuide = $("btnUserGuide");
+    if (btnGuide) btnGuide.addEventListener("click", openGuide);
+    const btnWarnGuide = $("btnWarnOpenGuide");
+    if (btnWarnGuide) btnWarnGuide.addEventListener("click", openGuide);
+    const btnClose = $("btnCloseGuide");
+    if (btnClose) btnClose.addEventListener("click", closeGuide);
+    const btnCloseBottom = $("btnCloseGuideBottom");
+    if (btnCloseBottom) btnCloseBottom.addEventListener("click", closeGuide);
+    const modal = $("guideModal");
+    if (modal) {
+      modal.addEventListener("click", (e) => {
+        if (e.target === modal) closeGuide();
+      });
+    }
+    if (typeof window.addEventListener === "function") {
+      window.addEventListener("keydown", (e) => {
+        if (e && e.key === "Escape") closeGuide();
+      });
+    }
+  }
+
+  function renderUserGuide() {
+    const guide = CARTRIDGE.userGuide;
+    const btn = $("btnUserGuide");
+    const modal = $("guideModal");
+    if (!btn || !modal) return;
+    if (!guide || typeof guide !== "object") {
+      btn.classList.add("hidden");
+      return;
+    }
+
+    btn.textContent = guide.buttonLabel || "📖 คู่มือวิธีใช้";
+    btn.classList.remove("hidden");
+    if ($("guideModalTitle")) $("guideModalTitle").textContent = guide.title || "คู่มือวิธีใช้";
+    if ($("guideModalSub")) $("guideModalSub").textContent = guide.subtitle || "";
+    if ($("guideModalFooterNote")) $("guideModalFooterNote").textContent = guide.footerNote || "";
+
+    const parts = [];
+    if (guide.corePrinciple) {
+      parts.push(`<div class="guide-core-box"><strong>หลักการสำคัญ:</strong> ${esc(guide.corePrinciple)}</div>`);
+    }
+
+    (guide.sections || []).forEach((sec) => {
+      if (!sec) return;
+      const inner = [];
+      if (sec.heading) inner.push(`<h3>${esc(sec.heading)}</h3>`);
+      if (sec.lead) inner.push(`<p class="guide-lead">${esc(sec.lead)}</p>`);
+      if (sec.table && Array.isArray(sec.table.headers) && Array.isArray(sec.table.rows)) {
+        const ths = sec.table.headers.map((h) => `<th>${esc(h)}</th>`).join("");
+        const trs = sec.table.rows
+          .map((row) => `<tr>${(row || []).map((cell) => `<td>${esc(cell)}</td>`).join("")}</tr>`)
+          .join("");
+        inner.push(`<div class="guide-table-wrap"><table class="guide-table"><thead><tr>${ths}</tr></thead><tbody>${trs}</tbody></table></div>`);
+      }
+      if (Array.isArray(sec.items) && sec.items.length) {
+        const tag = sec.ordered ? "ol" : "ul";
+        const lis = sec.items.map((item) => {
+          if (typeof item === "string") return `<li>${esc(item)}</li>`;
+          const lbl = item.label ? `<strong>${esc(item.label)}:</strong> ` : "";
+          return `<li>${lbl}${esc(item.text || "")}</li>`;
+        }).join("");
+        inner.push(`<${tag} class="guide-list">${lis}</${tag}>`);
+      }
+      if (sec.callout && sec.callout.text) {
+        const tone = sec.callout.tone ? ` tone-${esc(sec.callout.tone)}` : "";
+        const lbl = sec.callout.label ? `<strong>${esc(sec.callout.label)}:</strong> ` : "";
+        inner.push(`<div class="guide-callout${tone}">${lbl}${esc(sec.callout.text)}</div>`);
+      }
+      parts.push(`<section class="guide-section">${inner.join("")}</section>`);
+    });
+
+    if ($("guideModalBody")) $("guideModalBody").innerHTML = parts.join("");
   }
 
   // Expose pure test helpers for headless verification without touching DOM internals
@@ -2054,6 +2406,7 @@ window.HARNESS_CARTRIDGE = {
 
   resetValuesToDefaults();
   renderStaticShellMeta();
+  renderUserGuide();
   renderPresets();
   renderForm();
   renderPersonaTabs();

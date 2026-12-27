@@ -2,7 +2,7 @@
 
 > **Executable Architectural Spec:** ข้อกำหนดระดับปฏิบัติการสำหรับสร้าง `cartridges/jsea-process-safety/cartridge.js` และบิลด์เป็น Single-File Offline HTML ผ่าน `python3 scripts/pack_harness.py --all` (รุ่น **General Reference Baseline — Zero-Local-Context Edition** เพื่อแสดงศักยภาพของการคัดกรอง JSEA ด้วยหลักความปลอดภัยสากลแม้ยังไม่มี Local SOP และชี้จุด `[LOCAL CONTEXT HOOKS]` ให้แต่ละองค์กรนำไปต่อยอด Calibrate เองได้)
 
-- **Cartridge ID:** `jsea-process-safety` | **Rule Version:** `v1.5.1` | **Effective Date:** `2026-12-27`
+- **Cartridge ID:** `jsea-process-safety` | **Rule Version:** `v1.5.2` | **Effective Date:** `2026-12-27`
 - **Rule Owner:** `Safety / Operations Supervisor & Permit Issuing Authority (ปรับเป็นตำแหน่งจริงเมื่อทำ Local Calibration)` | **Authority Scope:** `Advisory / Decision Aid (Non-Approving)`
 - **Runtime Contract:** 100% Offline Single-File HTML · Pure Vanilla JS · Zero CDN · Zero Backend · Session-Only RAM Default · DLP Auto-Mask ON
 

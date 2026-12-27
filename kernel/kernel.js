@@ -214,7 +214,16 @@
       if (field.omitIfEmpty && isEmpty) return;
       let display = "";
       if (Array.isArray(val)) {
-        display = val.length ? val.join(", ") : "ไม่มี";
+        if (!val.length) {
+          display = "ไม่มี";
+        } else if (!isCopilot && Array.isArray(field.options) && field.options.length) {
+          display = val.map((v) => {
+            const opt = field.options.find((o) => String(o.value) === String(v));
+            return opt ? opt.label : String(v);
+          }).join(" | ");
+        } else {
+          display = val.join(", ");
+        }
       } else if (typeof val === "boolean") {
         display = val ? "ใช่" : "ไม่ใช่";
       } else if (field.type === "select" || field.type === "segmented") {
@@ -595,6 +604,31 @@
     const len = dlp.text.length;
     const copilotNote = state.host === "copilot" ? (len <= 2500 ? " · ✓ Copilot Budget" : " · ⚠ >2,500 chars") : "";
     $("promptCharMeta").textContent = `~${len.toLocaleString("en-US")} chars${copilotNote}`;
+
+    // Anti-Garbage-In signal (domain-agnostic check on primary narrative textarea)
+    const warnBar = $("inputQualityWarn");
+    const warnTxt = $("inputQualityWarnText");
+    const warnBtn = $("btnWarnOpenGuide");
+    if (warnBar && warnTxt) {
+      const primaryTa = (CARTRIDGE.inputs || []).find((f) => f.type === "textarea");
+      if (primaryTa) {
+        const taVal = String(state.values[primaryTa.id] || "").trim();
+        if (taVal.length === 0) {
+          warnTxt.textContent = `⚠ ยังไม่ได้กรอกช่อง "${primaryTa.label}" — AI จะสแกนจุดบอดแฝงได้จำกัด`;
+          warnBar.classList.remove("hidden");
+        } else if (taVal.length < 25) {
+          warnTxt.textContent = `⚠ ช่อง "${primaryTa.label}" ค่อนข้างสั้น (${taVal.length} ตัวอักษร) — ลองเล่าบริบทเพิ่มเพื่อให้ AI จับจุดบอดได้แม่นขึ้น`;
+          warnBar.classList.remove("hidden");
+        } else {
+          warnBar.classList.add("hidden");
+        }
+        if (warnBtn) {
+          warnBtn.classList.toggle("hidden", !(CARTRIDGE.userGuide && typeof CARTRIDGE.userGuide === "object"));
+        }
+      } else {
+        warnBar.classList.add("hidden");
+      }
+    }
   }
 
   async function copyToClipboard(text, successMsg) {
@@ -732,6 +766,88 @@
       const md = buildStewardMarkdown(state.lastEval, dlp);
       copyToClipboard(md, "คัดลอก Steward Log (.md) สำหรับ living-context-steward แล้ว!");
     });
+
+    const openGuide = () => {
+      const modal = $("guideModal");
+      if (modal) modal.classList.remove("hidden");
+    };
+    const closeGuide = () => {
+      const modal = $("guideModal");
+      if (modal) modal.classList.add("hidden");
+    };
+
+    const btnGuide = $("btnUserGuide");
+    if (btnGuide) btnGuide.addEventListener("click", openGuide);
+    const btnWarnGuide = $("btnWarnOpenGuide");
+    if (btnWarnGuide) btnWarnGuide.addEventListener("click", openGuide);
+    const btnClose = $("btnCloseGuide");
+    if (btnClose) btnClose.addEventListener("click", closeGuide);
+    const btnCloseBottom = $("btnCloseGuideBottom");
+    if (btnCloseBottom) btnCloseBottom.addEventListener("click", closeGuide);
+    const modal = $("guideModal");
+    if (modal) {
+      modal.addEventListener("click", (e) => {
+        if (e.target === modal) closeGuide();
+      });
+    }
+    if (typeof window.addEventListener === "function") {
+      window.addEventListener("keydown", (e) => {
+        if (e && e.key === "Escape") closeGuide();
+      });
+    }
+  }
+
+  function renderUserGuide() {
+    const guide = CARTRIDGE.userGuide;
+    const btn = $("btnUserGuide");
+    const modal = $("guideModal");
+    if (!btn || !modal) return;
+    if (!guide || typeof guide !== "object") {
+      btn.classList.add("hidden");
+      return;
+    }
+
+    btn.textContent = guide.buttonLabel || "📖 คู่มือวิธีใช้";
+    btn.classList.remove("hidden");
+    if ($("guideModalTitle")) $("guideModalTitle").textContent = guide.title || "คู่มือวิธีใช้";
+    if ($("guideModalSub")) $("guideModalSub").textContent = guide.subtitle || "";
+    if ($("guideModalFooterNote")) $("guideModalFooterNote").textContent = guide.footerNote || "";
+
+    const parts = [];
+    if (guide.corePrinciple) {
+      parts.push(`<div class="guide-core-box"><strong>หลักการสำคัญ:</strong> ${esc(guide.corePrinciple)}</div>`);
+    }
+
+    (guide.sections || []).forEach((sec) => {
+      if (!sec) return;
+      const inner = [];
+      if (sec.heading) inner.push(`<h3>${esc(sec.heading)}</h3>`);
+      if (sec.lead) inner.push(`<p class="guide-lead">${esc(sec.lead)}</p>`);
+      if (sec.table && Array.isArray(sec.table.headers) && Array.isArray(sec.table.rows)) {
+        const ths = sec.table.headers.map((h) => `<th>${esc(h)}</th>`).join("");
+        const trs = sec.table.rows
+          .map((row) => `<tr>${(row || []).map((cell) => `<td>${esc(cell)}</td>`).join("")}</tr>`)
+          .join("");
+        inner.push(`<div class="guide-table-wrap"><table class="guide-table"><thead><tr>${ths}</tr></thead><tbody>${trs}</tbody></table></div>`);
+      }
+      if (Array.isArray(sec.items) && sec.items.length) {
+        const tag = sec.ordered ? "ol" : "ul";
+        const lis = sec.items.map((item) => {
+          if (typeof item === "string") return `<li>${esc(item)}</li>`;
+          const lbl = item.label ? `<strong>${esc(item.label)}:</strong> ` : "";
+          return `<li>${lbl}${esc(item.text || "")}</li>`;
+        }).join("");
+        inner.push(`<${tag} class="guide-list">${lis}</${tag}>`);
+      }
+      if (sec.callout && sec.callout.text) {
+        const tone = sec.callout.tone ? ` tone-${esc(sec.callout.tone)}` : "";
+        const lbl = sec.callout.label ? `<strong>${esc(sec.callout.label)}:</strong> ` : "";
+        inner.push(`<div class="guide-callout${tone}">${lbl}${esc(sec.callout.text)}</div>`);
+      }
+      parts.push(`<section class="guide-section">${inner.join("")}</section>`);
+    });
+
+    if ($("guideModalBody")) $("guideModalBody").innerHTML = parts.join("");
   }
 
   // Expose pure test helpers for headless verification without touching DOM internals
@@ -746,6 +862,7 @@
 
   resetValuesToDefaults();
   renderStaticShellMeta();
+  renderUserGuide();
   renderPresets();
   renderForm();
   renderPersonaTabs();

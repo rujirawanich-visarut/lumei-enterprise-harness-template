@@ -12,7 +12,7 @@ window.HARNESS_CARTRIDGE = {
     shortCode: "PSM",
     title: "JSEA Petrochemical Site Edition (OKF 17-SKU)",
     subtitle: "Offline Site-Calibrated Process Safety Cartridge · Equipment SCE 1.5x + Pyrophoric FeS + API 579 FFS + ISI + MOC/Fatigue Gates",
-    ruleVersion: "2.0.1",
+    ruleVersion: "2.0.2",
     effectiveDate: "2026-12-27",
     owner: "Site Process Safety (PSM) Lead & ISBL Area Authority",
     defaultEpistemicNotice: "OKF 17-SKU Petrochemical Reference Edition (OSHA PSM / COMAH / DIW Baseline) — ห้ามใช้แทน PTW, PSSR, MOC หรือการอนุมัติเริ่มงานจริง"
@@ -583,15 +583,95 @@ window.HARNESS_CARTRIDGE = {
 
   contextAppendix: {
     general: [
-      "OKF 17-SKU Grounding: โค้ดตรวจเกณฑ์ฟิสิกส์หลักแล้ว (SCE 1.5x/1.2x/1.0x, Pyrophoric FeS, API 579 RSF<0.90, ISI≥24, MOC/RIK, Fatigue >12h) — ติดป้าย [FACT] (เฉพาะอินพุต/ค่าคำนวณนี้), [AI_HYPOTHESIS] (กลไกวิศวกรรมกระบวนการ), และ [EVIDENCE_GAP] (ค่าจริงในไซต์ที่ยังขาด ห้ามเดาเลขเอง)",
-      "Petrochemical Causal-Web Scan: ไล่ตรวจ (a) Trapped Liquid Thermal Expansion / Joule-Thomson Cooling (b) NOAA Reactivity & Pyrophoric FeS (c) Heavy Gas Slump ใน Sumps/Pits (d) Chloride SCC (>50ppm) / H₂SO₄ velocity (>1.2 m/s) / Brittle CET<MAT (e) Master Tag LOTO, Shift Handover และ SIMOPS",
+      "OKF 17-SKU Grounding & Input Sync (Unflagged != Safe): โค้ดตรวจเกณฑ์ฟิสิกส์ตามค่าที่กรอกแล้ว แต่ผู้ใช้ได้รับคำแนะนำให้เว้นว่าง ISI/RSF เมื่อไม่มีผลตรวจและไม่ฝืนติ๊ก Red Flags เมื่อไม่แน่ใจ — ดังนั้นต้องสแกนเรื่องเล่าใน jobScope หาจุดบอดแฝงเสมอ และติดป้าย [FACT] (เฉพาะอินพุต/ค่าคำนวณนี้), [AI_HYPOTHESIS] (กลไกวิศวกรรมกระบวนการ), และ [EVIDENCE_GAP] (ค่าจริงในไซต์ที่ยังขาด ห้ามเดาเลขเอง)",
+      "Petrochemical Causal-Web Scan: ไล่ตรวจ (a) Trapped Liquid Thermal Expansion / Joule-Thomson Cooling (b) NOAA Reactivity & Pyrophoric FeS (c) Heavy Gas Slump ใน Sumps/Pits (d) Chloride SCC (>50ppm) / H₂SO₄ >70% (Carbon Steel >1.2 m/s) / Brittle CET<MAT (e) Master Tag LOTO, Shift Handover, OT >12h และ SIMOPS",
       "Safeguard Challenge: ท้าทายตาม Hierarchy (Elimination > Substitution > Engineering/IPL > Admin > PPE) และ VETO การพึ่งพา Admin/PPE เดี่ยวในงาน ISBL ความเสี่ยงสูง",
       "Hard-Stop Table Rule: หากติด [SOP / HARD GATE] (Level 1) ห้ามเขียนตารางที่อ่านเหมือนพร้อมเริ่มงาน — ให้ติด [HOLD POINT — ห้ามเริ่มงาน] ในทุกขั้นตอนที่ติดเงื่อนไข พร้อมหลักฐานปลดล็อกและผู้มีอำนาจลงนาม",
       "Site Calibration Hooks: ปิดท้ายในส่วน Yield ด้วยรายการหลักฐานเฉพาะไซต์ที่ต้องแนบก่อนลงนาม PTW/PSSR (เช่น P&ID Red-line, ผลตรวจ NDE/RSF, ผลวัดก๊าซจริง, บันทึก Fit-for-Duty)"
     ],
     copilot: [
-      "ติดป้าย [FACT]/[AI_HYPOTHESIS]/[EVIDENCE_GAP] ห้ามเดาค่า OEL/MAWP/SOP · ตรวจ FeS, Heavy Gas, Trapped Liquid, API 579, MOC/RIK, Hierarchy",
-      "ติด Hard Gate ให้ใส่ [HOLD POINT — ห้ามเริ่มงาน] ในตาราง + ระบุหลักฐานที่ต้องแนบก่อน PTW/PSSR"
+      "ติดป้าย [FACT]/[AI_HYPOTHESIS]/[EVIDENCE_GAP] ห้ามเดา OEL/MAWP/SOP · ไม่ติ๊ก Red Flag≠ปลอดภัย ให้สแกน jobScope หา FeS, Heavy Gas, Trapped Liquid, Fake RIK, OT>12h, H₂SO₄>70%(CS)",
+      "ติด Hard Gate ให้ใส่ [HOLD POINT — ห้ามเริ่มงาน] ในตาราง + ระบุหลักฐานก่อน PTW/PSSR"
+    ]
+  },
+
+  userGuide: {
+    buttonLabel: "📖 คู่มือวิธีใช้ (Input Guide)",
+    title: "คู่มือการกรอกข้อมูลหน้างาน (Input Awareness & Anti-Garbage-In)",
+    subtitle: "JSEA Petrochemical Site Edition (v2.0.2) · ศาสตร์แห่งการป้อนข้อมูลให้ระบบจับจุดบอดได้แม่นยำ",
+    corePrinciple: "เครื่องมือนี้ไม่ได้ออกแบบมาเพื่อ 'ให้คะแนนผ่าน' แต่เพื่อ 'จับจุดบอดก่อนเปิดหน้าแปลน' — โค้ด (Symbolic Brain) ล็อกประตูหยุดงาน GATE-01..07 ตามค่าที่คุณกรอก ส่วน AI (Neural Brain) อ่านเรื่องเล่าหน้างานของคุณเพื่อหา Unknown Unknowns ดังนั้น Garbage In = Garbage Out: กรอกเท่าที่รู้จริงและซื่อสัตย์ต่อความไม่รู้เสมอ",
+    footerNote: "Human Sovereign Boundary: ไม่ใช่ PTW และไม่ใช่อำนาจอนุมัติเริ่มงาน — สิทธิ์ปลดล็อก Hold Point อยู่ที่ Site PSM Lead & ISBL Area Authority เท่านั้น",
+    sections: [
+      {
+        heading: "1. ลำดับความซีเรียสของช่องข้อมูล (3 ระดับ)",
+        lead: "โฟกัสเวลาให้ถูกจุด — ไม่ต้องเดาให้ดูดีในช่องที่คุณยังไม่เห็นหลักฐานจริง",
+        table: {
+          headers: ["ระดับความสำคัญ", "ช่องข้อมูลในหน้าจอ", "วิธีปฏิบัติที่ถูกต้อง"],
+          rows: [
+            [
+              "🔴 ระดับ 1: หัวใจของระบบ (ห้ามมักง่าย)",
+              "ขอบเขตงาน ISBL/OSBL (jobScope) · ประเภทงาน (workCategory) · Red Flags เท่าที่เห็น",
+              "ช่อง jobScope คือจุดที่ AI ใช้สแกน Unknown Unknowns แม้ไม่รู้ศัพท์เทคนิคหรือไม่ได้ติ๊ก Red Flags แต่ถ้าเล่าความจริงหน้างานครบ AI จะจับ FeS, Heavy Gas ในบ่อ Sump, Fake RIK และความล้าได้"
+            ],
+            [
+              "🟠 ระดับ 2: ซีเรียสเรื่องความซื่อสัตย์ (ไม่รู้ = กดต่ำ)",
+              "Isolation · 4 แกนความพร้อม (PSI/SOL, Safeguards, Field & Rescue) · SCE Class · Severity · Energy",
+              "ห้ามกด 3–5 ด้วยความเกรงใจหรือเดาว่า 'น่าจะมี' ถ้ายังไม่เห็นเอกสารหรือยังไม่วัดก๊าซจริง ให้กด 1 หรือ 2 เพื่อตั้ง Hold Point"
+            ],
+            [
+              "🟢 ระดับ 3: กรอกเฉพาะเมื่อมีเลขจริง (ไม่รู้ = เว้นว่าง)",
+              "Heikkilä ISI (0–40) · API 579 RSF (0.00–1.00) · บริบทไซต์ (siteContext)",
+              "ห้ามเดาตัวเลขเด็ดขาด! ช่อง ISI/RSF เว้นว่างได้ (omitIfEmpty) — หากปล่อยว่าง ระบบจะตัดออกและไม่สร้าง Error หลอก"
+            ]
+          ]
+        }
+      },
+      {
+        heading: "2. สูตร 5 มิติในการเล่า 'ขอบเขตงาน ISBL/OSBL' (ช่องที่สำคัญที่สุด)",
+        lead: "เขียนภาษาหน้างานตรงๆ ไม่ต้องใช้ศัพท์วิศวกรรมหรูหรา ให้ครบ 5 มิตินี้:",
+        ordered: true,
+        items: [
+          { label: "ทำอะไร กับสาร/ระบบอะไร", text: "เปิดหน้าแปลน, เปลี่ยนวาล์ว, ล้างถัง, เชื่อม, Hydrotest — ในระบบสารอะไร (เช่น น้ำเปรี้ยว H₂S, กรดซัลฟิวริก >70%, ไฮโดรคาร์บอน, คลอรีน)" },
+          { label: "สภาพแวดล้อมรอบจุดทำงาน", text: "อยู่ใกล้บ่อ Sump, หลุมลึก, พื้นที่อับอากาศ, ใกล้ Flare/ท่อร้อน หรือมีงานข้างเคียงทำพร้อมกัน (SIMOPS) หรือไม่" },
+          { label: "ตัดแยกพลังงานและเตรียมงานยังไง", text: "ปิดแค่วาล์ว DBB หรือใส่ Spectacle Blind แล้ว · ระบาย/ล้างท่อด้วยวิธีไหน (เป่าลมแห้ง, ฉีดน้ำ, ใช้น้ำประปา/น้ำ Demin ทำ Hydrotest)" },
+          { label: "มีการแก้หน้างาน / ใช้ของแทน / ลัดขั้นตอนไหม", text: "ใช้ประเก็นคนละเกรดชั่วคราว (อ้าง RIK), Bypass Interlock ชั่วคราว, อะไหล่ไม่ตรงรุ่นเดิม 100%, ยังไม่มี MOC" },
+          { label: "สภาพทีมงานและแรงกดดันเวลา", text: "ทำกะดึก, ผู้รับเหมาทำ OT ต่อเนื่องเกิน 12 ชม. หรือติดกันเกิน 6 วัน, เร่งส่งมอบงานด่วนก่อนเช้า" }
+        ],
+        table: {
+          headers: ["❌ แบบ Garbage In (สั้นเกินไป / ปกปิดความจริง)", "✅ แบบ High-Signal Input (เล่าตรงไปตรงมา)"],
+          rows: [
+            [
+              "\"เปลี่ยน Control Valve ตามแผนงานปกติ\" → ระบบมองไม่เห็นความเสี่ยงแฝง AI ช่วยเตือนได้แค่หลักการกว้างๆ",
+              "\"ถอดเปลี่ยน Control Valve บนท่อน้ำเปรี้ยว/กรดเจือจาง (มี H₂S) ใกล้บ่อ Sump ปิดแค่วาล์ว DBB ยังไม่ใส่ Spectacle Blind จะใช้ประเก็นคนละเกรดชั่วคราวเร่งส่งก่อนเช้า ทีมรับเหมาทำ OT ชั่วโมงที่ 14\" → จับได้ครบทั้ง Trapped Liquid, Pyrophoric FeS, Heavy Gas, Chloride SCC, Fake RIK และ Fatigue >12h"
+            ]
+          ]
+        }
+      },
+      {
+        heading: "3. คู่มือกรอกช่องอื่นๆ แบบ Best Knowledge (ไม่เห็นกับตา = ยังไม่มี)",
+        items: [
+          { label: "ประเภทงาน (workCategory)", text: "เลือก Line Breaking แต่ Isolation < Positive Blind ล็อก GATE-02 ทันที · เลือก Sour Tank Cleaning โดย Field ≤ 2 ล็อก GATE-04 (Pyrophoric FeS) ทันที" },
+          { label: "SCE Class (1.5x / 1.2x / 1.0x)", text: "Cat A (1.5x) ปั๊ม/คอมเพรสเซอร์/ซีลหมุน · Cat B (1.2x) Control Valve/PRV · Cat C (1.0x) ท่อ/ถังสถิต/วาล์วมือ (ไม่แน่ใจให้เลือกหมวดสูงกว่า)" },
+          { label: "Heikkilä ISI & API 579 RSF", text: "กรอกเฉพาะเมื่อมีผลคำนวณ/NDE จริง (ISI ≥ 24 หรือ RSF < 0.90 ล็อก GATE-05 พร้อมคำนวณสัดส่วนลด MAWP) — ไม่มีผลตรวจให้เว้นว่างเสมอ" },
+          { label: "4 แกนความพร้อม (Anti-Optimism Bias)", text: "ห้ามเลือก Positive Blind ล่วงหน้าถ้ายังไม่ใส่ Blind จริง · ถ้ามีแค่ PPE/Admin ให้กด Safeguards = 1 · ถ้ายังไม่วัดก๊าซ/Zero-Energy ให้กด Field = 1" },
+          { label: "Red Flags & เกราะ DLP", text: "เห็นชัดให้ติ๊กเพื่อขึ้นป้ายแดงตั้งแต่ออฟไลน์ · ไม่แน่ใจปล่อยว่างได้แล้วเล่าใน jobScope แทน · ตรวจกล่อง Prompt Preview ก่อนวางใน LLM ทุกครั้งแม้เปิด Auto-Mask แล้ว" }
+        ]
+      },
+      {
+        heading: "4. ขั้นตอนใช้งาน 4 จังหวะ (Workflow)",
+        ordered: true,
+        items: [
+          { label: "เล่าบริบทจริงใน jobScope", text: "ให้ครบ 5 มิติ (สาร–พื้นที่–ตัดแยก–ของแทน/ลัดขั้นตอน–ความล้า)" },
+          { label: "กรอกพารามิเตอร์ตามจริง", text: "ไม่เห็น = กดต่ำ · ไม่มีเลข ISI/RSF = เว้นว่าง" },
+          { label: "เช็ก Symbolic Brain ก่อนก๊อป", text: "หากชน GATE-01..07 (Level 1 Hard Stop) คือ Hold Point ห้ามเริ่มงานจนกว่าผู้มีอำนาจจะปลดล็อก" },
+          { label: "เลือก Persona + Host แล้วคัดลอก", text: "FIELD_ISBL (หน้างาน), PSM_REDTEAM (ท้าทายสมมติฐาน), AREA_AUTHORITY (Go/No-Go) · เลือก General LLM หรือ M365 Copilot (≤ 2,500 chars) + เก็บ Steward Log หลังจบงาน" }
+        ],
+        callout: {
+          tone: "sop",
+          label: "ข้อควรจำสุดท้าย",
+          text: "หากคำตอบจาก AI ขัดแย้งกับตัวเลขจากโค้ดหรือ [SOP / HARD GATE] ให้ยึดโค้ดและ SOP โรงงานเป็นหลักเสมอ — อำนาจปลดล็อก Hold Point และลงนาม PTW / MOC / PSSR อยู่ที่ Site PSM Lead & ISBL Area Authority เท่านั้น"
+        }
+      }
     ]
   },
 
