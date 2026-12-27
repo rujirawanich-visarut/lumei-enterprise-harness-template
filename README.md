@@ -12,17 +12,18 @@
 | :--- | :--- |
 | **[`dist/blank-enterprise-harness.html`](./dist/blank-enterprise-harness.html)** | **Blank Starter Template:** เปิดดูหรือแก้เฉพาะบล็อก `<!-- CARTRIDGE_START -->` ภายในไฟล์เดียวเพื่อขึ้นโดเมนใหม่ทันที |
 | **[`dist/erm-decision-aid.html`](./dist/erm-decision-aid.html)** | **Pilot #1 — ERM / GRC Strategic Decision Aid:** ตัวอย่างจริงพร้อม 5×5 Risk Heat Matrix, 4-Axis Radar, 5 Interference Rules, Hard-Stop Gate, DLP Auto-Mask และ M365 Copilot Mode |
-| **[`dist/jsea-process-safety.html`](./dist/jsea-process-safety.html)** | **Showcase / Illustrative Demo — JSEA Safety & Safeguard Challenge (General Baseline · `v1.5.1`):** ตัวอย่างสาธิตแบบ **Zero-Local-Context** เพื่อการศึกษา ทำ Pilot Run และจุดประกายให้องค์กรเห็นแนวทางพัฒนา Local Context ต่อยอด |
+| **[`dist/jsea-process-safety.html`](./dist/jsea-process-safety.html)** | **Showcase #1 (Before) — JSEA Safety & Safeguard Challenge (General Baseline · `v1.5.1`):** ตัวอย่างสาธิตแบบ **Zero-Local-Context** เพื่อการศึกษา ทำ Pilot Run และจุดประกายแนวทางพัฒนา Local Context |
+| **[`dist/jsea-petrochemical-site.html`](./dist/jsea-petrochemical-site.html)** | **Showcase #2 (After) — JSEA Petrochemical Site Edition (`v2.0.0` · OKF 17-SKU):** ตัวอย่างการต่อยอดผ่าน **Stage 3 Human Calibration** ฝัง SCE Multiplier (`1.5x/1.2x/1.0x`), Pyrophoric FeS, API 579 `RSF < 0.90`, `ISI ≥ 24`, MOC/RIK และ Fatigue `> 12h` ลงใน Pure-JS Engine |
 
 ---
 
-## Showcase Example: `dist/jsea-process-safety.html` (Illustrative Demo & Pilot Seed)
+## Showcase Evolution: General Baseline (`v1.5.1`) → Site-Calibrated Petrochemical (`v2.0.0`)
 
-ไฟล์ [`dist/jsea-process-safety.html`](./dist/jsea-process-safety.html) ถูกสร้างขึ้นเพื่อเป็น **Illustrative Example (ตัวอย่างสาธิตเพื่อการศึกษาและทำ Pilot Run)** ให้เห็นภาพการทำงานของแนวคิด *Immutable Kernel + Swappable Domain Cartridge* ในงานความปลอดภัย (Job Safety & Environmental Analysis) แบบจับต้องได้ทันที:
+คู่ไฟล์ [`dist/jsea-process-safety.html`](./dist/jsea-process-safety.html) และ [`dist/jsea-petrochemical-site.html`](./dist/jsea-petrochemical-site.html) จัดทำขึ้นเป็น **Illustrative Examples (ตัวอย่างสาธิตเพื่อการศึกษาและทำ Pilot Run)** ให้เห็นวิวัฒนาการของสถาปัตยกรรม *Immutable Kernel + Swappable Domain Cartridge* ครบทั้ง 2 ระยะโดยไม่ต้องแก้โค้ด Kernel เลย:
 
-- **พิสูจน์พลังแบบ Zero-Local-Context:** แม้ยังไม่ได้ผูก SOP เฉพาะโรงงาน, P&ID หรือตารางขีดจำกัดสารเฉพาะพื้นที่ ตัวตลับยังคงใช้กฎสากล (`GATE-01..03` Hard Stop, `5×5 Exposure Matrix`, `4-Axis Readiness Radar`, DLP Auto-Mask เลข PTW/แบบแปลน/Tag อุปกรณ์) ร่วมกับ **`contextAppendix` (Stateless AI Primer)** เพื่อให้ LLM ที่เพิ่งเปิดแชตใหม่ (ทั้ง `General LLM` และ `M365 Copilot ≤ 2,500 chars`) คัดกรองจุดบอดอันตราย ท้าทายมาตรการตาม Hierarchy of Controls และติดป้าย `[HOLD POINT — ห้ามเริ่มงาน]` เมื่อชนเงื่อนไขบังคับได้ทันที
-- **แรงบันดาลใจสู่การสร้าง Local Context:** ในส่วนท้ายของ Prompt (`[LOCAL CONTEXT HOOKS]`) AI จะชี้จุดเฉพาะเจาะจง 2–3 รายการที่องค์กรควรนำไปปรับจูนเพิ่ม (เช่น Site Isolation Matrix, ตาราง SDS/OEL ของสารจริงในพื้นที่, ประวัติ Near-Miss และแผนกู้ภัยประจำไซต์) เพื่อต่อยอดจาก Demo ทั่วไปให้กลายเป็นเครื่องมือเฉพาะหน้างานจริงผ่าน **Cartridge Factory (Stage 3: Human Calibration)**
-- **ขอบเขตการใช้งาน (Educational & Pilot Notice):** ตัวอย่างนี้จัดทำขึ้นเพื่อการศึกษา การสาธิตสถาปัตยกรรม และการทดลองนำร่อง (Pilot Run) เท่านั้น **ไม่ใช่** SOP ประจำโรงงาน และ **ห้ามใช้แทน** ใบอนุญาตทำงาน (PTW), การตรวจวัดหน้างานจริง หรือการอนุมัติความปลอดภัยโดยผู้มีอำนาจ
+- **ขั้นที่ 1 · Zero-Local-Context (`v1.5.1`):** ใช้กฎความปลอดภัยสากล (`GATE-01..03`) + `contextAppendix` (Stateless AI Primer) เพื่อพิสูจน์ว่าแม้ยังไม่มี SOP เฉพาะโรงงาน AI ที่เพิ่งเปิดแชตใหม่ก็คัดกรองจุดบอด ท้าทาย Hierarchy of Controls และชี้ `[LOCAL CONTEXT HOOKS]` ได้ทันที
+- **ขั้นที่ 2 · Site-Calibrated Reference (`v2.0.0` · OKF 17-SKU):** แสดงผลลัพธ์หลังผ่าน **Stage 3 Human Calibration Gate** โดยย้ายเกณฑ์ฟิสิกส์ปิโตรเคมีลงฝั่ง Pure-JS Deterministic Brain (`1.5x/1.2x/1.0x` SCE Multiplier, 7 Hard-Stop Gates `GATE-01..07`, คำนวณสัดส่วนลดความดัน `MAWP_r` เมื่อ `RSF < 0.90`, ตรวจ `ISI ≥ 24`, DLP Mask 5 รูปแบบเฉพาะไซต์ และคุม `M365 Copilot ≤ 2,500 chars`)
+- **ขอบเขตการใช้งาน (Educational & Pilot Notice):** ตัวอย่างทั้งสองจัดทำขึ้นเพื่อการศึกษา การสาธิตสถาปัตยกรรม และการทดลองนำร่อง (Pilot Run) เท่านั้น **ไม่ใช่** SOP ประจำโรงงาน และ **ห้ามใช้แทน** ใบอนุญาตทำงาน (PTW), PSSR, MOC หรือการอนุมัติความปลอดภัยโดยผู้มีอำนาจ
 
 ---
 
@@ -42,7 +43,10 @@
 │   ├── erm-decision-aid/            # Pilot #1: ERM / GRC Risk & Strategic Decision Aid
 │   │   ├── cartridge.js
 │   │   └── SPEC.md
-│   └── jsea-process-safety/         # Showcase Demo: JSEA Safety & Safeguard Challenge (General Baseline v1.5.1)
+│   ├── jsea-process-safety/         # Showcase #1: JSEA General Baseline (Zero-Local-Context v1.5.1)
+│   │   ├── cartridge.js
+│   │   └── SPEC.md
+│   └── jsea-petrochemical-site/     # Showcase #2: JSEA Petrochemical Site Edition (OKF 17-SKU v2.0.0)
 │       ├── cartridge.js
 │       └── SPEC.md
 ├── scripts/

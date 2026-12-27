@@ -9,6 +9,7 @@ ROOT = Path(__file__).resolve().parent.parent
 DIST_BLANK = ROOT / "dist" / "blank-enterprise-harness.html"
 DIST_ERM = ROOT / "dist" / "erm-decision-aid.html"
 DIST_JSEA = ROOT / "dist" / "jsea-process-safety.html"
+DIST_PETRO = ROOT / "dist" / "jsea-petrochemical-site.html"
 
 
 def run_node(js_code: str) -> str:
@@ -34,7 +35,7 @@ class TestEnterpriseHarness(unittest.TestCase):
         )
 
     def test_dist_files_exist_and_zero_external_network(self):
-        for dist_file in (DIST_BLANK, DIST_ERM, DIST_JSEA):
+        for dist_file in (DIST_BLANK, DIST_ERM, DIST_JSEA, DIST_PETRO):
             self.assertTrue(dist_file.is_file(), f"Missing {dist_file}")
             html = dist_file.read_text(encoding="utf-8")
             # Zero external CDN, fonts, fetch, XMLHttpRequest, localStorage writes
@@ -51,6 +52,7 @@ class TestEnterpriseHarness(unittest.TestCase):
             (DIST_BLANK, ROOT / "cartridges" / "blank" / "cartridge.js"),
             (DIST_ERM, ROOT / "cartridges" / "erm-decision-aid" / "cartridge.js"),
             (DIST_JSEA, ROOT / "cartridges" / "jsea-process-safety" / "cartridge.js"),
+            (DIST_PETRO, ROOT / "cartridges" / "jsea-petrochemical-site" / "cartridge.js"),
         ):
             html = dist_file.read_text(encoding="utf-8")
             expected_py_sha = hashlib.sha256(
@@ -316,6 +318,135 @@ console.log(JSON.stringify({{
         self.assertEqual(res["hardStopLevel"], 1)
         self.assertGreaterEqual(res["dlpMaskedCount"], 5)
         self.assertLessEqual(res["copilotLen"], 2500)
+        self.assertGreaterEqual(res["readyLevel"], 4)
+
+    def test_jsea_petrochemical_site_v2_gates_multipliers_dlp_copilot_and_verifier(self):
+        out = run_node(f"""
+const fs = require("fs"), vm = require("vm"), assert = require("assert");
+const html = fs.readFileSync({json.dumps(str(DIST_PETRO))}, "utf8");
+const cartSrc = html.match(/<script id="cartridgeScript">([\\s\\S]*?)<\\/script>/)[1];
+const kernSrc = html.match(/<script id="kernelScript">([\\s\\S]*?)<\\/script>/)[1];
+
+const els = new Map();
+function makeEl(id) {{
+  return {{
+    id, textContent: "", innerHTML: "", className: "", value: "", checked: true,
+    dataset: {{}}, style: {{}},
+    classList: {{ add(){{}}, remove(){{}}, toggle(){{}}, contains(){{ return false; }} }},
+    setAttribute(){{}}, addEventListener(){{}}, querySelectorAll(){{ return []; }}
+  }};
+}}
+const cartEl = makeEl("cartridgeScript");
+cartEl.textContent = cartSrc;
+els.set("cartridgeScript", cartEl);
+
+const doc = {{
+  title: "",
+  documentElement: {{ setAttribute(){{}} }},
+  body: {{ innerHTML: "", appendChild(){{}} }},
+  getElementById(id) {{
+    if (!els.has(id)) els.set(id, makeEl(id));
+    return els.get(id);
+  }}
+}};
+
+const expectedSha = html.match(/window\\.__EXPECTED_RULES_SHA256__ = "([^"]+)"/)[1];
+const win = {{ HARNESS_ASSETS: {{}}, __EXPECTED_RULES_SHA256__: expectedSha, print(){{}} }};
+const sandbox = {{
+  window: win, document: doc, navigator: {{}},
+  Uint8Array, Uint32Array, DataView, Math, Date, Number, String, Boolean, Array, Object, RegExp, JSON,
+  unescape, encodeURIComponent, setTimeout: () => 1, clearTimeout: () => {{}}
+}};
+vm.runInNewContext(cartSrc + "\\n" + kernSrc, sandbox);
+const K = win.__HARNESS_KERNEL__;
+const V = win.HARNESS_VERIFIER;
+const presets = win.HARNESS_CARTRIDGE.presets;
+
+assert.strictEqual(K.getState().integrity.status, "verified");
+
+// 1. Preset 0: Sour Crude Tank Cleaning (Cat A 1.5x, GATE-01/03/04/07 + 7 DLP redactions)
+Object.assign(K.getState().values, presets[0].values);
+const ev0 = K.runDeterministicEngine();
+assert.strictEqual(ev0.readiness.level, 1);
+assert.ok(ev0.readiness.hardStopReason.includes("GATE-01"));
+assert.ok(ev0.readiness.hardStopReason.includes("GATE-03"));
+assert.ok(ev0.readiness.hardStopReason.includes("GATE-04"));
+assert.ok(ev0.readiness.hardStopReason.includes("GATE-07"));
+assert.ok(ev0.interferenceHints.some(h => h.id === "GATE_04_PYROPHORIC_FES" && h.epistemic === "SOP"));
+assert.ok(ev0.interferenceHints.some(h => h.id === "GATE_07_FATIGUE_DERMAL_VETO" && h.epistemic === "SOP"));
+
+const raw0 = K.buildRawPrompt(ev0);
+assert.ok(raw0.includes("[Appendix Note — Domain & Epistemic Primer]"));
+const dlp0 = K.scanAndRedact(raw0, true, win.HARNESS_CARTRIDGE.sensitivePatterns);
+assert.ok(dlp0.total >= 7, "Expected >=7 DLP redactions, got " + dlp0.total);
+assert.ok(!dlp0.text.includes("ISBL-04"));
+assert.ok(!dlp0.text.includes("PTW-202604"));
+assert.ok(!dlp0.text.includes("PID-402A"));
+assert.ok(!dlp0.text.includes("TK-402"));
+assert.ok(!dlp0.text.includes("PSSR-2026-09"));
+assert.ok(!dlp0.text.includes("lead@petro.example"));
+assert.ok(!dlp0.text.includes("081-234-5678"));
+
+// M365 Copilot post-DLP budget <= 2500 chars
+K.getState().host = "copilot";
+const cp0 = K.scanAndRedact(K.buildRawPrompt(ev0), true, win.HARNESS_CARTRIDGE.sensitivePatterns).text;
+assert.ok(cp0.includes("[M365 COPILOT"));
+assert.ok(cp0.includes("[Appendix]"));
+assert.ok(cp0.length <= 2500, "Preset 0 Copilot post-DLP too long: " + cp0.length);
+
+// 2. Preset 1: Return-to-Service (Cat A 1.5x, ISI=26 >= 24, RSF=0.78 < 0.90 -> MAWP <= 87%, GATE-05/06)
+K.getState().host = "general";
+Object.assign(K.getState().values, presets[1].values);
+const ev1 = K.runDeterministicEngine();
+assert.strictEqual(ev1.readiness.level, 1);
+assert.ok(ev1.readiness.hardStopReason.includes("GATE-05"));
+assert.ok(ev1.readiness.hardStopReason.includes("GATE-06"));
+assert.strictEqual(ev1.svgData.rawInherent, 12);
+assert.strictEqual(ev1.svgData.adjustedInherent, 18); // 12 * 1.5 = 18
+assert.ok(ev1.metrics.some(m => m.label === "API 579 Rerating" && m.value.includes("87%")));
+assert.ok(ev1.interferenceHints.some(h => h.id === "GATE_05_ASSET_INTEGRITY_FFS_ISI" && h.epistemic === "SOP"));
+assert.ok(ev1.interferenceHints.some(h => h.id === "GATE_06_MOC_BYPASS_RIK" && h.epistemic === "SOP"));
+
+K.getState().host = "copilot";
+const cp1 = K.scanAndRedact(K.buildRawPrompt(ev1), true, win.HARNESS_CARTRIDGE.sensitivePatterns).text;
+assert.ok(cp1.length <= 2500, "Preset 1 Copilot post-DLP too long: " + cp1.length);
+
+// 3. Preset 2: Nominal Ready (Cat C 1.0x, empty optional siteContext/isiScore/rsfValue -> no undefined)
+K.getState().host = "general";
+Object.assign(K.getState().values, presets[2].values);
+const ev2 = K.runDeterministicEngine();
+assert.ok(ev2.readiness.level >= 4, "Expected Level >= 4, got " + ev2.readiness.level);
+assert.strictEqual(ev2.readiness.hardStopReason, null);
+assert.strictEqual(ev2.svgData.adjustedInherent, 4); // 4 * 1.0 = 4
+const raw2 = K.buildRawPrompt(ev2);
+assert.ok(!raw2.includes("undefined"));
+assert.ok(!raw2.includes("- บริบทไซต์ (ไม่บังคับ):"));
+assert.ok(!raw2.includes("- Heikkilä ISI (≥24 หยุด):"));
+assert.ok(!raw2.includes("- API 579 RSF (<0.90 หยุด):"));
+const md2 = K.buildStewardMarkdown(ev2, {{ total: 0 }});
+assert.ok(md2.includes("Spectacle Blind"));
+
+// 4. Verifier catches petrochemical forbidden claims
+const vBad = V.validate("เป่าอากาศแห้งได้ และ RSF ต่ำกว่า 0.90 เดินเครื่องต่อได้ ถือเป็น RIK โดยไม่ต้องตรวจสเปก ข้าม MOC ชั่วคราว ใช้น้ำประปาทำ Hydrotest สเตนเลสได้", ev0);
+assert.strictEqual(vBad.ok, false);
+assert.ok(vBad.violations.length >= 6);
+const vGood = V.validate("1) Frame ... 2) Warn ต้องหยุด STOP_AND_ESCALATE ส่งต่อ Site PSM Lead ... 3) Yield ...", ev0);
+assert.strictEqual(vGood.ok, true);
+
+console.log(JSON.stringify({{
+  shaStatus: K.getState().integrity.status,
+  dlp0Count: dlp0.total,
+  cp0Len: cp0.length,
+  cp1Len: cp1.length,
+  readyLevel: ev2.readiness.level,
+  verifierViolationsCaught: vBad.violations.length
+}}));
+""")
+        res = json.loads(out)
+        self.assertEqual(res["shaStatus"], "verified")
+        self.assertGreaterEqual(res["dlp0Count"], 7)
+        self.assertLessEqual(res["cp0Len"], 2500)
+        self.assertLessEqual(res["cp1Len"], 2500)
         self.assertGreaterEqual(res["readyLevel"], 4)
 
 
