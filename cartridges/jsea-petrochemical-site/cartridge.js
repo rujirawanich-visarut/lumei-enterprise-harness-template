@@ -12,7 +12,7 @@ window.HARNESS_CARTRIDGE = {
     shortCode: "PSM",
     title: "JSEA Petrochemical Site Edition (OKF 17-SKU)",
     subtitle: "Offline Site-Calibrated Process Safety Cartridge · Equipment SCE 1.5x + Pyrophoric FeS + API 579 FFS + ISI + MOC/Fatigue Gates",
-    ruleVersion: "2.0.0",
+    ruleVersion: "2.0.1",
     effectiveDate: "2026-12-27",
     owner: "Site Process Safety (PSM) Lead & ISBL Area Authority",
     defaultEpistemicNotice: "OKF 17-SKU Petrochemical Reference Edition (OSHA PSM / COMAH / DIW Baseline) — ห้ามใช้แทน PTW, PSSR, MOC หรือการอนุมัติเริ่มงานจริง"
@@ -343,13 +343,15 @@ window.HARNESS_CARTRIDGE = {
       });
     }
 
-    // GATE-05: Asset Integrity / API 579 RSF < 0.90 / Heikkilä ISI >= 24 / Chloride-Brittle [SOP / HARD GATE]
+    // GATE-05: Asset Integrity / API 579 RSF < 0.90 / Heikkilä ISI >= 24 / Chloride-Brittle-H2SO4 [SOP / HARD GATE]
     if (rsfBreach || isiBreach || hasMaterialBrittle) {
       hardStopCodes.push("GATE-05");
+      const clLimit = data.chlorideLimitPpm ?? 50;
+      const h2so4Limit = data.h2so4MaxVelocityMs ?? 1.2;
       const parts = [];
-      if (rsfBreach) parts.push(`RSF ${rsfVal.toFixed(2)}<0.90 (MAWP≤${mawpReratingPct}%)`);
+      if (rsfBreach) parts.push(`RSF ${rsfVal.toFixed(2)}<${rsfCutoff.toFixed(2)} (MAWP≤${mawpReratingPct}%)`);
       if (isiBreach) parts.push(`ISI ${isiVal}≥${isiCutoff}`);
-      if (hasMaterialBrittle) parts.push("CET<MAT/Cl⁻>50ppm");
+      if (hasMaterialBrittle) parts.push(`CET<MAT/Cl⁻>${clLimit}ppm/H₂SO₄>${h2so4Limit}m/s`);
       sopHints.push({
         id: "GATE_05_ASSET_INTEGRITY_FFS_ISI",
         title: "GATE-05: FFS/ISI",
@@ -374,10 +376,12 @@ window.HARNESS_CARTRIDGE = {
     // GATE-07: Contractor Fatigue Quarantine (>12h/>6d) / Dermal 'Sk' VETO [SOP / HARD GATE]
     if (hasFatigueDermal) {
       hardStopCodes.push("GATE-07");
+      const maxH = data.contractorMaxHours ?? 12;
+      const maxD = data.contractorMaxDays ?? 6;
       sopHints.push({
         id: "GATE_07_FATIGUE_DERMAL_VETO",
         title: "GATE-07: Fatigue/Sk",
-        detail: "เกิน 12h/6d หรือ Dermal 'Sk' ขาดฝักบัว ≤10s — ห้ามเข้า ISBL",
+        detail: `เกิน ${maxH}h/${maxD}d หรือ Dermal 'Sk' ขาดฝักบัว ≤10s — ห้ามเข้า ISBL`,
         severity: "hard_stop",
         epistemic: "SOP"
       });

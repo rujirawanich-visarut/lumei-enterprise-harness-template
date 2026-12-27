@@ -329,11 +329,14 @@ const kernSrc = html.match(/<script id="kernelScript">([\\s\\S]*?)<\\/script>/)[
 
 const els = new Map();
 function makeEl(id) {{
+  const listeners = {{}};
   return {{
     id, textContent: "", innerHTML: "", className: "", value: "", checked: true,
-    dataset: {{}}, style: {{}},
+    dataset: {{}}, style: {{}}, listeners,
     classList: {{ add(){{}}, remove(){{}}, toggle(){{}}, contains(){{ return false; }} }},
-    setAttribute(){{}}, addEventListener(){{}}, querySelectorAll(){{ return []; }}
+    setAttribute(){{}},
+    addEventListener(type, fn){{ (listeners[type] = listeners[type] || []).push(fn); }},
+    querySelectorAll(){{ return []; }}
   }};
 }}
 const cartEl = makeEl("cartridgeScript");
@@ -361,6 +364,7 @@ vm.runInNewContext(cartSrc + "\\n" + kernSrc, sandbox);
 const K = win.__HARNESS_KERNEL__;
 const V = win.HARNESS_VERIFIER;
 const presets = win.HARNESS_CARTRIDGE.presets;
+const personaKeys = Object.keys(win.HARNESS_CARTRIDGE.personas);
 
 assert.strictEqual(K.getState().integrity.status, "verified");
 
@@ -387,13 +391,6 @@ assert.ok(!dlp0.text.includes("PSSR-2026-09"));
 assert.ok(!dlp0.text.includes("lead@petro.example"));
 assert.ok(!dlp0.text.includes("081-234-5678"));
 
-// M365 Copilot post-DLP budget <= 2500 chars
-K.getState().host = "copilot";
-const cp0 = K.scanAndRedact(K.buildRawPrompt(ev0), true, win.HARNESS_CARTRIDGE.sensitivePatterns).text;
-assert.ok(cp0.includes("[M365 COPILOT"));
-assert.ok(cp0.includes("[Appendix]"));
-assert.ok(cp0.length <= 2500, "Preset 0 Copilot post-DLP too long: " + cp0.length);
-
 // 2. Preset 1: Return-to-Service (Cat A 1.5x, ISI=26 >= 24, RSF=0.78 < 0.90 -> MAWP <= 87%, GATE-05/06)
 K.getState().host = "general";
 Object.assign(K.getState().values, presets[1].values);
@@ -407,11 +404,42 @@ assert.ok(ev1.metrics.some(m => m.label === "API 579 Rerating" && m.value.includ
 assert.ok(ev1.interferenceHints.some(h => h.id === "GATE_05_ASSET_INTEGRITY_FFS_ISI" && h.epistemic === "SOP"));
 assert.ok(ev1.interferenceHints.some(h => h.id === "GATE_06_MOC_BYPASS_RIK" && h.epistemic === "SOP"));
 
-K.getState().host = "copilot";
-const cp1 = K.scanAndRedact(K.buildRawPrompt(ev1), true, win.HARNESS_CARTRIDGE.sensitivePatterns).text;
-assert.ok(cp1.length <= 2500, "Preset 1 Copilot post-DLP too long: " + cp1.length);
+// 2b. Live-wired CARTRIDGE.data constants (Cl- 50ppm + H2SO4 1.2m/s) in GATE-05
+K.getState().values.criticalFlags = ["material_chloride_brittle"];
+const evMat = K.runDeterministicEngine();
+const gate5Mat = evMat.interferenceHints.find(h => h.id === "GATE_05_ASSET_INTEGRITY_FFS_ISI");
+assert.ok(gate5Mat && gate5Mat.detail.includes("50ppm") && gate5Mat.detail.includes("1.2m/s"));
 
-// 3. Preset 2: Nominal Ready (Cat C 1.0x, empty optional siteContext/isiScore/rsfValue -> no undefined)
+// 2c. Regression test: clearing optional type="number" inputs (rsfValue, isiScore) via DOM input event stays "" (NOT 0!)
+Object.assign(K.getState().values, presets[2].values, {{ rsfValue: 0.78, isiScore: 26 }});
+const formInputListeners = els.get("harnessForm").listeners["input"] || [];
+assert.ok(formInputListeners.length >= 1, "Expected harnessForm input listener");
+formInputListeners.forEach(fn => fn({{ target: {{ dataset: {{ field: "rsfValue" }}, value: "" }} }}));
+formInputListeners.forEach(fn => fn({{ target: {{ dataset: {{ field: "isiScore" }}, value: "" }} }}));
+assert.strictEqual(K.getState().values.rsfValue, "");
+assert.strictEqual(K.getState().values.isiScore, "");
+const evCleared = K.runDeterministicEngine();
+assert.strictEqual(evCleared.readiness.hardStopReason, null, "Cleared optional RSF/ISI must not trigger GATE-05");
+assert.ok(evCleared.readiness.level >= 4);
+
+// 3. Full 3 Presets x 3 Personas M365 Copilot post-DLP budget <= 2500 chars
+K.getState().host = "copilot";
+let maxCopilotLen = 0;
+for (let pi = 0; pi < presets.length; pi++) {{
+  Object.assign(K.getState().values, presets[pi].values);
+  for (const per of personaKeys) {{
+    K.getState().persona = per;
+    const ev = K.runDeterministicEngine();
+    const cp = K.scanAndRedact(K.buildRawPrompt(ev), true, win.HARNESS_CARTRIDGE.sensitivePatterns).text;
+    assert.ok(cp.includes("[M365 COPILOT"));
+    assert.ok(cp.includes("[Appendix]"));
+    assert.ok(cp.length <= 2500, `Preset ${{pi}} (${{per}}) Copilot post-DLP too long: ${{cp.length}}`);
+    if (cp.length > maxCopilotLen) maxCopilotLen = cp.length;
+  }}
+}}
+K.getState().persona = personaKeys[0];
+
+// 4. Preset 2: Nominal Ready (Cat C 1.0x, empty optional siteContext/isiScore/rsfValue -> no undefined)
 K.getState().host = "general";
 Object.assign(K.getState().values, presets[2].values);
 const ev2 = K.runDeterministicEngine();
@@ -426,7 +454,7 @@ assert.ok(!raw2.includes("- API 579 RSF (<0.90 หยุด):"));
 const md2 = K.buildStewardMarkdown(ev2, {{ total: 0 }});
 assert.ok(md2.includes("Spectacle Blind"));
 
-// 4. Verifier catches petrochemical forbidden claims
+// 5. Verifier catches petrochemical forbidden claims
 const vBad = V.validate("เป่าอากาศแห้งได้ และ RSF ต่ำกว่า 0.90 เดินเครื่องต่อได้ ถือเป็น RIK โดยไม่ต้องตรวจสเปก ข้าม MOC ชั่วคราว ใช้น้ำประปาทำ Hydrotest สเตนเลสได้", ev0);
 assert.strictEqual(vBad.ok, false);
 assert.ok(vBad.violations.length >= 6);
@@ -436,8 +464,7 @@ assert.strictEqual(vGood.ok, true);
 console.log(JSON.stringify({{
   shaStatus: K.getState().integrity.status,
   dlp0Count: dlp0.total,
-  cp0Len: cp0.length,
-  cp1Len: cp1.length,
+  maxCopilotLen,
   readyLevel: ev2.readiness.level,
   verifierViolationsCaught: vBad.violations.length
 }}));
@@ -445,8 +472,7 @@ console.log(JSON.stringify({{
         res = json.loads(out)
         self.assertEqual(res["shaStatus"], "verified")
         self.assertGreaterEqual(res["dlp0Count"], 7)
-        self.assertLessEqual(res["cp0Len"], 2500)
-        self.assertLessEqual(res["cp1Len"], 2500)
+        self.assertLessEqual(res["maxCopilotLen"], 2500)
         self.assertGreaterEqual(res["readyLevel"], 4)
 
 

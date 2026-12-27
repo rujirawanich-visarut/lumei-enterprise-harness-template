@@ -1915,10 +1915,13 @@ window.HARNESS_CARTRIDGE = {
       if (target.dataset.field) {
         const id = target.dataset.field;
         const field = (CARTRIDGE.inputs || []).find((f) => f.id === id);
-        if (field && (field.type === "range" || field.type === "number")) {
+        if (field && field.type === "range") {
           state.values[id] = Number(target.value);
           const readout = $("val_" + id);
           if (readout) readout.textContent = `${target.value}${field.unit ? " " + field.unit : ""}`;
+        } else if (field && field.type === "number") {
+          const raw = String(target.value ?? "").trim();
+          state.values[id] = raw === "" ? "" : (Number.isFinite(Number(raw)) ? Number(raw) : "");
         } else {
           state.values[id] = target.value;
         }

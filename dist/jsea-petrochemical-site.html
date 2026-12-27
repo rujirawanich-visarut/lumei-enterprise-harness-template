@@ -825,7 +825,7 @@ input[type="range"] { width: 100%; accent-color: var(--accent); cursor: pointer;
   <!-- Optional Packed Assets Bundle -->
   <script>
 window.HARNESS_ASSETS = window.HARNESS_ASSETS || {};
-window.__EXPECTED_RULES_SHA256__ = "071b62d2c8d0f0d72a2af42574be74c99eef7ed1f52ac27d0bb51db31e00b40c";
+window.__EXPECTED_RULES_SHA256__ = "ab6da55f4fc2b16c4cf795e6b97803c9f05d34a6733f2aa836c5c82b0a4c1bf6";
 // No raster assets bundled (Pure Inline SVG mode)
   </script>
 
@@ -845,7 +845,7 @@ window.HARNESS_CARTRIDGE = {
     shortCode: "PSM",
     title: "JSEA Petrochemical Site Edition (OKF 17-SKU)",
     subtitle: "Offline Site-Calibrated Process Safety Cartridge · Equipment SCE 1.5x + Pyrophoric FeS + API 579 FFS + ISI + MOC/Fatigue Gates",
-    ruleVersion: "2.0.0",
+    ruleVersion: "2.0.1",
     effectiveDate: "2026-12-27",
     owner: "Site Process Safety (PSM) Lead & ISBL Area Authority",
     defaultEpistemicNotice: "OKF 17-SKU Petrochemical Reference Edition (OSHA PSM / COMAH / DIW Baseline) — ห้ามใช้แทน PTW, PSSR, MOC หรือการอนุมัติเริ่มงานจริง"
@@ -1176,13 +1176,15 @@ window.HARNESS_CARTRIDGE = {
       });
     }
 
-    // GATE-05: Asset Integrity / API 579 RSF < 0.90 / Heikkilä ISI >= 24 / Chloride-Brittle [SOP / HARD GATE]
+    // GATE-05: Asset Integrity / API 579 RSF < 0.90 / Heikkilä ISI >= 24 / Chloride-Brittle-H2SO4 [SOP / HARD GATE]
     if (rsfBreach || isiBreach || hasMaterialBrittle) {
       hardStopCodes.push("GATE-05");
+      const clLimit = data.chlorideLimitPpm ?? 50;
+      const h2so4Limit = data.h2so4MaxVelocityMs ?? 1.2;
       const parts = [];
-      if (rsfBreach) parts.push(`RSF ${rsfVal.toFixed(2)}<0.90 (MAWP≤${mawpReratingPct}%)`);
+      if (rsfBreach) parts.push(`RSF ${rsfVal.toFixed(2)}<${rsfCutoff.toFixed(2)} (MAWP≤${mawpReratingPct}%)`);
       if (isiBreach) parts.push(`ISI ${isiVal}≥${isiCutoff}`);
-      if (hasMaterialBrittle) parts.push("CET<MAT/Cl⁻>50ppm");
+      if (hasMaterialBrittle) parts.push(`CET<MAT/Cl⁻>${clLimit}ppm/H₂SO₄>${h2so4Limit}m/s`);
       sopHints.push({
         id: "GATE_05_ASSET_INTEGRITY_FFS_ISI",
         title: "GATE-05: FFS/ISI",
@@ -1207,10 +1209,12 @@ window.HARNESS_CARTRIDGE = {
     // GATE-07: Contractor Fatigue Quarantine (>12h/>6d) / Dermal 'Sk' VETO [SOP / HARD GATE]
     if (hasFatigueDermal) {
       hardStopCodes.push("GATE-07");
+      const maxH = data.contractorMaxHours ?? 12;
+      const maxD = data.contractorMaxDays ?? 6;
       sopHints.push({
         id: "GATE_07_FATIGUE_DERMAL_VETO",
         title: "GATE-07: Fatigue/Sk",
-        detail: "เกิน 12h/6d หรือ Dermal 'Sk' ขาดฝักบัว ≤10s — ห้ามเข้า ISBL",
+        detail: `เกิน ${maxH}h/${maxD}d หรือ Dermal 'Sk' ขาดฝักบัว ≤10s — ห้ามเข้า ISBL`,
         severity: "hard_stop",
         epistemic: "SOP"
       });
@@ -2134,10 +2138,13 @@ window.HARNESS_CARTRIDGE = {
       if (target.dataset.field) {
         const id = target.dataset.field;
         const field = (CARTRIDGE.inputs || []).find((f) => f.id === id);
-        if (field && (field.type === "range" || field.type === "number")) {
+        if (field && field.type === "range") {
           state.values[id] = Number(target.value);
           const readout = $("val_" + id);
           if (readout) readout.textContent = `${target.value}${field.unit ? " " + field.unit : ""}`;
+        } else if (field && field.type === "number") {
+          const raw = String(target.value ?? "").trim();
+          state.values[id] = raw === "" ? "" : (Number.isFinite(Number(raw)) ? Number(raw) : "");
         } else {
           state.values[id] = target.value;
         }

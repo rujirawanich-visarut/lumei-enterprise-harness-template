@@ -2,7 +2,7 @@
 
 > **Executable Architectural Spec:** ข้อกำหนดระดับปฏิบัติการสำหรับ `cartridges/jsea-petrochemical-site/cartridge.js` (`v2.0.0`) และบิลด์เป็น Single-File Offline HTML ผ่าน `python3 scripts/pack_harness.py --all` — ต่อยอดจาก `jsea-process-safety` (`v1.5.1` General Baseline) ด้วยการ Calibrate เกณฑ์ฟิสิกส์และ Process Safety จาก OKF 17 SKUs (`SYS_CAL_001`) ผ่าน Stage 3 Human Calibration Gate
 
-- **Cartridge ID:** `jsea-petrochemical-site` | **Rule Version:** `v2.0.0` | **Effective Date:** `2026-12-27`
+- **Cartridge ID:** `jsea-petrochemical-site` | **Rule Version:** `v2.0.1` | **Effective Date:** `2026-12-27`
 - **Rule Owner:** `Site Process Safety (PSM) Lead & ISBL Area Authority` | **Authority Scope:** `Advisory / Process Safety Pre-Work Decision Aid (Non-Approving)`
 - **Runtime Contract:** 100% Offline Single-File HTML · Pure Vanilla JS · Zero CDN · Zero Backend · Session-Only RAM Default · DLP Auto-Mask ON
 
