@@ -12,6 +12,17 @@
 | :--- | :--- |
 | **[`dist/blank-enterprise-harness.html`](./dist/blank-enterprise-harness.html)** | **Blank Starter Template:** เปิดดูหรือแก้เฉพาะบล็อก `<!-- CARTRIDGE_START -->` ภายในไฟล์เดียวเพื่อขึ้นโดเมนใหม่ทันที |
 | **[`dist/erm-decision-aid.html`](./dist/erm-decision-aid.html)** | **Pilot #1 — ERM / GRC Strategic Decision Aid:** ตัวอย่างจริงพร้อม 5×5 Risk Heat Matrix, 4-Axis Radar, 5 Interference Rules, Hard-Stop Gate, DLP Auto-Mask และ M365 Copilot Mode |
+| **[`dist/jsea-process-safety.html`](./dist/jsea-process-safety.html)** | **Showcase / Illustrative Demo — JSEA Safety & Safeguard Challenge (General Baseline · `v1.5.1`):** ตัวอย่างสาธิตแบบ **Zero-Local-Context** เพื่อการศึกษา ทำ Pilot Run และจุดประกายให้องค์กรเห็นแนวทางพัฒนา Local Context ต่อยอด |
+
+---
+
+## Showcase Example: `dist/jsea-process-safety.html` (Illustrative Demo & Pilot Seed)
+
+ไฟล์ [`dist/jsea-process-safety.html`](./dist/jsea-process-safety.html) ถูกสร้างขึ้นเพื่อเป็น **Illustrative Example (ตัวอย่างสาธิตเพื่อการศึกษาและทำ Pilot Run)** ให้เห็นภาพการทำงานของแนวคิด *Immutable Kernel + Swappable Domain Cartridge* ในงานความปลอดภัย (Job Safety & Environmental Analysis) แบบจับต้องได้ทันที:
+
+- **พิสูจน์พลังแบบ Zero-Local-Context:** แม้ยังไม่ได้ผูก SOP เฉพาะโรงงาน, P&ID หรือตารางขีดจำกัดสารเฉพาะพื้นที่ ตัวตลับยังคงใช้กฎสากล (`GATE-01..03` Hard Stop, `5×5 Exposure Matrix`, `4-Axis Readiness Radar`, DLP Auto-Mask เลข PTW/แบบแปลน/Tag อุปกรณ์) ร่วมกับ **`contextAppendix` (Stateless AI Primer)** เพื่อให้ LLM ที่เพิ่งเปิดแชตใหม่ (ทั้ง `General LLM` และ `M365 Copilot ≤ 2,500 chars`) คัดกรองจุดบอดอันตราย ท้าทายมาตรการตาม Hierarchy of Controls และติดป้าย `[HOLD POINT — ห้ามเริ่มงาน]` เมื่อชนเงื่อนไขบังคับได้ทันที
+- **แรงบันดาลใจสู่การสร้าง Local Context:** ในส่วนท้ายของ Prompt (`[LOCAL CONTEXT HOOKS]`) AI จะชี้จุดเฉพาะเจาะจง 2–3 รายการที่องค์กรควรนำไปปรับจูนเพิ่ม (เช่น Site Isolation Matrix, ตาราง SDS/OEL ของสารจริงในพื้นที่, ประวัติ Near-Miss และแผนกู้ภัยประจำไซต์) เพื่อต่อยอดจาก Demo ทั่วไปให้กลายเป็นเครื่องมือเฉพาะหน้างานจริงผ่าน **Cartridge Factory (Stage 3: Human Calibration)**
+- **ขอบเขตการใช้งาน (Educational & Pilot Notice):** ตัวอย่างนี้จัดทำขึ้นเพื่อการศึกษา การสาธิตสถาปัตยกรรม และการทดลองนำร่อง (Pilot Run) เท่านั้น **ไม่ใช่** SOP ประจำโรงงาน และ **ห้ามใช้แทน** ใบอนุญาตทำงาน (PTW), การตรวจวัดหน้างานจริง หรือการอนุมัติความปลอดภัยโดยผู้มีอำนาจ
 
 ---
 
@@ -22,19 +33,22 @@
 ├── kernel/                          # Immutable Kernel (ไม่ต้องแก้เมื่อเพิ่มโดเมนใหม่)
 │   ├── shell.html                   # โครงหน้าเว็บ + จุดเสียบ CARTRIDGE + Print layout
 │   ├── theme.css                    # Enterprise Paper / Slate-Ink (WCAG AA) + AI Console
-│   └── kernel.js                    # Pure-JS SHA-256, DLP Gate, Session-Only RAM, Bridge, Verifier Hook
+│   └── kernel.js                    # Pure-JS SHA-256, DLP Gate, Session-Only RAM, Context Bridge + Appendix Seam, Verifier Hook
 ├── prompts/                         # โมดูลเสริม Cartridge Factory (Rule & Epistemology Extractor)
 │   ├── MASTER_DEEP_RESEARCH_PROMPT.md  # แม่แบบ Deep Research 7 หมวด แมป 1:1 เข้าป้ายของ Kernel
 │   └── CARTRIDGE_COMPILER_PROMPT.md    # แม่แบบแปลงรายงาน Deep Research -> cartridge.js พร้อม Human Gate
 ├── cartridges/                      # Swappable Domain Cartridges
 │   ├── blank/cartridge.js           # โครงเปล่าเริ่มต้นสำหรับโดเมนใหม่
-│   └── erm-decision-aid/            # Pilot #1: ERM / GRC Risk & Strategic Decision Aid
+│   ├── erm-decision-aid/            # Pilot #1: ERM / GRC Risk & Strategic Decision Aid
+│   │   ├── cartridge.js
+│   │   └── SPEC.md
+│   └── jsea-process-safety/         # Showcase Demo: JSEA Safety & Safeguard Challenge (General Baseline v1.5.1)
 │       ├── cartridge.js
 │       └── SPEC.md
 ├── scripts/
 │   └── pack_harness.py              # Python 3 stdlib packer + ประทับ RULES_SHA256
 ├── tests/
-│   └── test_harness.py              # Automated verification (SHA-256, DLP, Hard-Stop, Copilot, Verifier)
+│   └── test_harness.py              # Automated verification (SHA-256, DLP, Hard-Stop, Copilot, Appendix, Verifier)
 ├── SPEC_TEMPLATE.md                 # Executable Architectural Spec เปล่าสำหรับออกแบบโดเมนใหม่
 └── dist/                            # ไฟล์เดี่ยวพร้อมใช้งานออฟไลน์ 100%
 ```
@@ -47,7 +61,7 @@
 2. **Shared-Device Hygiene (`Session-Only RAM`):** ไม่เขียน `localStorage` หรือ `sessionStorage` โดยค่าเริ่มต้น ปิดแท็บข้อมูลหายทันที พร้อมปุ่ม **`🧹 Clear Session`** สำหรับคอมพิวเตอร์ใช้งานร่วมกัน
 3. **Pure-JS SHA-256 Rule Integrity & Audit Stamp:** สคริปต์ `pack_harness.py` ประทับ `RULES_SHA256` ของบล็อกกฎลงในไฟล์บิลด์ และ Kernel ตรวจสอบซ้ำตอนเปิดด้วย Pure-JS SHA-256 (ทำงานได้แม้เปิดผ่าน `file://`) หากมีการแก้กฎในเครื่องโดยไม่บิลด์ใหม่จะแจ้ง **`⚠ UNVERIFIED LOCAL EDIT`** ทันที
 4. **Epistemic Clarity (แยกชั้นความน่าเชื่อถือ):** ติดป้ายชัดเจนทุกบรรทัดระหว่าง **`[SOP / HARD GATE]`** (กฎแข็งบังคับหยุด/ยกระดับ), **`[DETERMINISTIC CALC]`** (สูตรคำนวณจากโค้ด) และ **`[HEURISTIC]`** (ข้อสะท้อนคิด)
-5. **Multi-LLM Host Switch:** สลับระหว่าง **`🌐 General LLM`** (ChatGPT / Claude / Gemini + Steward Memory Hook) กับ **`🏢 M365 Copilot`** (BLUF กระชับคุมความยาว `≤ 2,500 chars` + Abstention Guardrail)
+5. **Multi-LLM Host Switch & Stateless AI Primer:** สลับระหว่าง **`🌐 General LLM`** (ChatGPT / Claude / Gemini + Steward Memory Hook) กับ **`🏢 M365 Copilot`** (BLUF กระชับคุมความยาว `≤ 2,500 chars` + Abstention Guardrail) พร้อมจุดเสียบ **`contextAppendix`** ให้แต่ละ Cartridge แนบ Primer สั้นๆ สำหรับ AI ที่เพิ่งเปิดแชตใหม่โดยไม่มีบริบทเดิม
 6. **Portable Memory & Evolution Seam:** ปุ่ม **`📝 คัดลอก Steward Log (.md)`** ส่งออกเข้ากับ **[living-context-steward](https://github.com/rujirawanich-visarut/living-context-steward)** (`3. Working Memory` / `4. CO-EVOLUTION LOG`) พร้อมจุดเสียบ `window.HARNESS_VERIFIER.validate()` สำหรับต่อยอดสู่ Closed-Loop Agentic Harness ในอนาคต
 
 ---
@@ -72,6 +86,7 @@ Stage 1: Intent ──► Stage 2: Deep Research ──► Stage 3: Human Calibr
 
 ## Companion Ecosystem
 
+- **[JSEA](https://github.com/rujirawanich-visarut/JSEA)** — แรงบันดาลใจและฐานแนวคิดด้าน Process Safety JSEA (`Hazard Blind-Spot Mapper` + `Safeguard Challenge Assistant`) ที่สาธิตแนวทางยกระดับจาก General Baseline ไปสู่ระบบคัดกรองความปลอดภัยเชิงลึกเมื่อมี Local Context ของโรงงานจริง
 - **[lumei-pocket-oracle](https://github.com/rujirawanich-visarut/lumei-pocket-oracle)** — ต้นแบบสถาปัตยกรรม Neuro-Symbolic Offline HTML & Context Bridge
 - **[living-context-steward](https://github.com/rujirawanich-visarut/living-context-steward)** — Portable Human-Owned Memory & SHA-256 Governed Co-Evolution Harness
 
