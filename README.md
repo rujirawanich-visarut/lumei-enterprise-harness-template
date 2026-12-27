@@ -4,6 +4,17 @@
 
 > **Core Principle (ทางสายกลาง):** โค้ด Pure JS คุมความแม่นยำ เลข และขอบเขต (`Symbolic Brain`) · มนุษย์คุมเจตจำนง การคัดกรอง และสิทธิ์ตัดสินใจสุดท้าย (`Human Sovereign Yield`) · LLM ช่วยสังเคราะห์มุมมองและท้าทายสมมติฐาน (`Neural Brain`)
 
+![Neuro-Symbolic Enterprise Harness Architecture (TH)](./docs/assets/Neuro-Symbolic_Enterprise_Harness_THA.jpeg)
+
+<details>
+<summary>🌐 English Architecture Overview (คลิกเพื่อดูแผนภาพเวอร์ชันภาษาอังกฤษ)</summary>
+
+![Neuro-Symbolic Enterprise Harness Architecture (EN)](./docs/assets/Neuro-Symbolic_Enterprise_Harness_ENG.jpeg)
+
+</details>
+
+> **หมายเหตุแผนภาพ (Illustrative Diagram Note):** แผนภาพด้านบนสรุปภาพรวมสถาปัตยกรรมเพื่อความเข้าใจอย่างรวดเร็ว — ในโค้ดจริง `Heikkilä ISI ≥ 24` จัดเป็น **`[SOP / HARD GATE]` (`GATE-05`)**, `Anti-Garbage-In` เป็นคำเตือนแบบไม่บล็อกการคัดลอก, และ `HARNESS_VERIFIER` เป็น **Evolution Seam** สำหรับต่อยอดโหมด Agentic (ยังไม่รันอัตโนมัติในหน้าเว็บออฟไลน์)
+
 ---
 
 ## ไฟล์พร้อมเปิดใช้งานทันที (`dist/`)
@@ -54,6 +65,7 @@
 ├── tests/
 │   └── test_harness.py              # Automated verification (SHA-256, DLP, Hard-Stop, Copilot, Appendix, Verifier)
 ├── SPEC_TEMPLATE.md                 # Executable Architectural Spec เปล่าสำหรับออกแบบโดเมนใหม่
+├── docs/assets/                     # แผนภาพสถาปัตยกรรม (TH / EN) สำหรับประกอบ README
 └── dist/                            # ไฟล์เดี่ยวพร้อมใช้งานออฟไลน์ 100%
 ```
 
