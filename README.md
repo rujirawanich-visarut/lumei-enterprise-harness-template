@@ -8,21 +8,21 @@
 
 ## ไฟล์พร้อมเปิดใช้งานทันที (`dist/`)
 
-| ไฟล์ (100% Offline Single-File HTML) | ใช้สำหรับ |
-| :--- | :--- |
-| **[`dist/blank-enterprise-harness.html`](./dist/blank-enterprise-harness.html)** | **Blank Starter Template:** เปิดดูหรือแก้เฉพาะบล็อก `<!-- CARTRIDGE_START -->` ภายในไฟล์เดียวเพื่อขึ้นโดเมนใหม่ทันที |
-| **[`dist/erm-decision-aid.html`](./dist/erm-decision-aid.html)** | **Pilot #1 — ERM / GRC Strategic Decision Aid:** ตัวอย่างจริงพร้อม 5×5 Risk Heat Matrix, 4-Axis Radar, 5 Interference Rules, Hard-Stop Gate, DLP Auto-Mask และ M365 Copilot Mode |
-| **[`dist/jsea-process-safety.html`](./dist/jsea-process-safety.html)** | **Showcase #1 (Before) — JSEA Safety & Safeguard Challenge (General Baseline · `v1.5.1`):** ตัวอย่างสาธิตแบบ **Zero-Local-Context** เพื่อการศึกษา ทำ Pilot Run และจุดประกายแนวทางพัฒนา Local Context |
-| **[`dist/jsea-petrochemical-site.html`](./dist/jsea-petrochemical-site.html)** | **Showcase #2 (After) — JSEA Petrochemical Site Edition (`v2.0.0` · OKF 17-SKU):** ตัวอย่างการต่อยอดผ่าน **Stage 3 Human Calibration** ฝัง SCE Multiplier (`1.5x/1.2x/1.0x`), Pyrophoric FeS, API 579 `RSF < 0.90`, `ISI ≥ 24`, MOC/RIK และ Fatigue `> 12h` ลงใน Pure-JS Engine |
+| ไฟล์ (100% Offline Single-File HTML) | การใช้งาน (สำหรับผู้ใช้งานทั่วไป) | รายละเอียดเชิงระบบ |
+| :--- | :--- | :--- |
+| **[`dist/blank-enterprise-harness.html`](./dist/blank-enterprise-harness.html)** | **ช่วยหัวหน้างานและผู้เชี่ยวชาญเฉพาะทาง** สร้างเครื่องมือช่วยคัดกรองและตัดสินใจประจำแผนกได้เองโดยไม่ต้องมีพื้นฐาน IT **ด้วยวิธี** เริ่มจากไฟล์แม่แบบเปล่าไฟล์เดียวที่เปิดบนคอมพิวเตอร์ได้โดยไม่ง้อเน็ต พร้อมระบบช่วยซ่อนข้อมูลลับก่อนส่งต่อให้ AI ช่วยคิด | **Blank Starter Template:** เปิดดูหรือแก้เฉพาะบล็อก `<!-- CARTRIDGE_START -->` ภายในไฟล์เดียวเพื่อขึ้นโดเมนใหม่ทันที |
+| **[`dist/erm-decision-aid.html`](./dist/erm-decision-aid.html)** | **ช่วยผู้บริหารและเจ้าของโครงการ** ชะลอการด่วนตัดสินใจและมองเห็นจุดเสี่ยงที่ถอยกลับไม่ได้ก่อนอนุมัติงานใหญ่ **ด้วยวิธี** เทียบระดับความเสี่ยงกับเกณฑ์หยุดบังคับส่งต่อผู้มีอำนาจอย่างตรงไปตรงมา ต่างจากการถาม AI ตรงๆ ที่มักคล้อยตามผู้ถาม พร้อมซ่อนชื่อโครงการและข้อมูลติดต่อให้อัตโนมัติ | **Pilot #1 — ERM / GRC Strategic Decision Aid:** ตัวอย่างจริงพร้อม 5×5 Risk Heat Matrix, 4-Axis Radar, 5 Interference Rules, Hard-Stop Gate, DLP Auto-Mask และ M365 Copilot Mode |
+| **[`dist/jsea-process-safety.html`](./dist/jsea-process-safety.html)** | **ช่วยหัวหน้างานและทีมความปลอดภัยทั่วไป** จับ "จุดบอดอันตราย" และทบทวนมาตรการป้องกันก่อนเริ่มงานเสี่ยง **ด้วยวิธี** ใช้เกณฑ์หยุดงานสากลคู่กับคู่มือเล่าบริบทหน้างาน ช่วยให้ได้ตาราง JSEA ที่รัดกุมกว่าการถาม AI เปล่าๆ แม้ยังไม่ได้ใส่ระเบียบเฉพาะโรงงาน และยังชี้จุดที่องค์กรควรต่อยอดเพิ่มให้ด้วย | **Showcase #1 (Before) — JSEA Safety & Safeguard Challenge (General Baseline · `v1.5.2`):** ตัวอย่างสาธิตแบบ **Zero-Local-Context** พร้อมปุ่มคู่มือวิธีใช้, Anti-Garbage-In Warning และ Stateless AI Primer เพื่อการศึกษาและทำ Pilot Run |
+| **[`dist/jsea-petrochemical-site.html`](./dist/jsea-petrochemical-site.html)** | **ช่วยทีมหน้างานและวิศวกรโรงงานปิโตรเคมี** ดักจับอันตรายเฉพาะทางก่อนเปิดระบบ ล้างถัง หรือเดินเครื่องหลังซ่อม (เช่น คราบไฟลุกเอง ก๊าซพิษก้นบ่อ อะไหล่ผิดสเปก หรือทีมงานล้าเกิน 12 ชม.) **ด้วยวิธี** ฝังกฎหยุดงานเฉพาะทางปิโตรเคมีและคู่มือกรอกข้อมูลไว้ในไฟล์เดียว พร้อมล็อกป้าย "ห้ามเริ่มงาน" จนกว่าผู้มีอำนาจจะตรวจหลักฐานครบ ต่างจากรุ่นทั่วไปที่อิงเกณฑ์สากลอย่างเดียว | **Showcase #2 (After) — JSEA Petrochemical Site Edition (`v2.0.2` · OKF 17-SKU):** ต่อยอดผ่าน **Stage 3 Human Calibration** ฝัง SCE Multiplier (`1.5x/1.2x/1.0x`), 7 Hard Gates (`GATE-01..07`), API 579 `RSF < 0.90`, `ISI ≥ 24`, ปุ่มคู่มือ Input Awareness และ DLP เฉพาะไซต์ 5 รูปแบบ |
 
 ---
 
-## Showcase Evolution: General Baseline (`v1.5.1`) → Site-Calibrated Petrochemical (`v2.0.0`)
+## Showcase Evolution: General Baseline (`v1.5.2`) → Site-Calibrated Petrochemical (`v2.0.2`)
 
 คู่ไฟล์ [`dist/jsea-process-safety.html`](./dist/jsea-process-safety.html) และ [`dist/jsea-petrochemical-site.html`](./dist/jsea-petrochemical-site.html) จัดทำขึ้นเป็น **Illustrative Examples (ตัวอย่างสาธิตเพื่อการศึกษาและทำ Pilot Run)** ให้เห็นวิวัฒนาการของสถาปัตยกรรม *Immutable Kernel + Swappable Domain Cartridge* ครบทั้ง 2 ระยะโดยไม่ต้องแก้โค้ด Kernel เลย:
 
-- **ขั้นที่ 1 · Zero-Local-Context (`v1.5.1`):** ใช้กฎความปลอดภัยสากล (`GATE-01..03`) + `contextAppendix` (Stateless AI Primer) เพื่อพิสูจน์ว่าแม้ยังไม่มี SOP เฉพาะโรงงาน AI ที่เพิ่งเปิดแชตใหม่ก็คัดกรองจุดบอด ท้าทาย Hierarchy of Controls และชี้ `[LOCAL CONTEXT HOOKS]` ได้ทันที
-- **ขั้นที่ 2 · Site-Calibrated Reference (`v2.0.0` · OKF 17-SKU):** แสดงผลลัพธ์หลังผ่าน **Stage 3 Human Calibration Gate** โดยย้ายเกณฑ์ฟิสิกส์ปิโตรเคมีลงฝั่ง Pure-JS Deterministic Brain (`1.5x/1.2x/1.0x` SCE Multiplier, 7 Hard-Stop Gates `GATE-01..07`, คำนวณสัดส่วนลดความดัน `MAWP_r` เมื่อ `RSF < 0.90`, ตรวจ `ISI ≥ 24`, DLP Mask 5 รูปแบบเฉพาะไซต์ และคุม `M365 Copilot ≤ 2,500 chars`)
+- **ขั้นที่ 1 · Zero-Local-Context (`v1.5.2`):** ใช้กฎความปลอดภัยสากล (`GATE-01..03`) + ปุ่มคู่มือ Input Awareness + `contextAppendix` (Stateless AI Primer) เพื่อพิสูจน์ว่าแม้ยังไม่มี SOP เฉพาะโรงงาน AI ที่เพิ่งเปิดแชตใหม่ก็คัดกรองจุดบอด ท้าทาย Hierarchy of Controls และชี้ `[LOCAL CONTEXT HOOKS]` ได้ทันที
+- **ขั้นที่ 2 · Site-Calibrated Reference (`v2.0.2` · OKF 17-SKU):** แสดงผลลัพธ์หลังผ่าน **Stage 3 Human Calibration Gate** โดยย้ายเกณฑ์ฟิสิกส์ปิโตรเคมีลงฝั่ง Pure-JS Deterministic Brain (`1.5x/1.2x/1.0x` SCE Multiplier, 7 Hard-Stop Gates `GATE-01..07`, คำนวณสัดส่วนลดความดัน `MAWP_r` เมื่อ `RSF < 0.90`, ตรวจ `ISI ≥ 24`, ปุ่มคู่มือ Input Awareness, DLP Mask 5 รูปแบบเฉพาะไซต์ และคุม `M365 Copilot ≤ 2,500 chars`)
 - **ขอบเขตการใช้งาน (Educational & Pilot Notice):** ตัวอย่างทั้งสองจัดทำขึ้นเพื่อการศึกษา การสาธิตสถาปัตยกรรม และการทดลองนำร่อง (Pilot Run) เท่านั้น **ไม่ใช่** SOP ประจำโรงงาน และ **ห้ามใช้แทน** ใบอนุญาตทำงาน (PTW), PSSR, MOC หรือการอนุมัติความปลอดภัยโดยผู้มีอำนาจ
 
 ---
@@ -32,9 +32,9 @@
 ```text
 ├── AGENTS.md                        # กติกา 3-Phase Cartridge Factory สำหรับ Coding Agent ที่ mount repo นี้
 ├── kernel/                          # Immutable Kernel (ไม่ต้องแก้เมื่อเพิ่มโดเมนใหม่)
-│   ├── shell.html                   # โครงหน้าเว็บ + จุดเสียบ CARTRIDGE + Print layout
+│   ├── shell.html                   # โครงหน้าเว็บ + จุดเสียบ CARTRIDGE + ปุ่มคู่มือ/Modal + Print layout
 │   ├── theme.css                    # Enterprise Paper / Slate-Ink (WCAG AA) + AI Console
-│   └── kernel.js                    # Pure-JS SHA-256, DLP Gate, Session-Only RAM, Context Bridge + Appendix Seam, Verifier Hook
+│   └── kernel.js                    # Pure-JS SHA-256, DLP Gate, Session-Only RAM, Context Bridge + Appendix/Guide Seam, Verifier Hook
 ├── prompts/                         # โมดูลเสริม Cartridge Factory (Rule & Epistemology Extractor)
 │   ├── MASTER_DEEP_RESEARCH_PROMPT.md  # แม่แบบ Deep Research 7 หมวด แมป 1:1 เข้าป้ายของ Kernel
 │   └── CARTRIDGE_COMPILER_PROMPT.md    # แม่แบบแปลงรายงาน Deep Research -> cartridge.js พร้อม Human Gate
@@ -43,10 +43,10 @@
 │   ├── erm-decision-aid/            # Pilot #1: ERM / GRC Risk & Strategic Decision Aid
 │   │   ├── cartridge.js
 │   │   └── SPEC.md
-│   ├── jsea-process-safety/         # Showcase #1: JSEA General Baseline (Zero-Local-Context v1.5.1)
+│   ├── jsea-process-safety/         # Showcase #1: JSEA General Baseline (Zero-Local-Context v1.5.2)
 │   │   ├── cartridge.js
 │   │   └── SPEC.md
-│   └── jsea-petrochemical-site/     # Showcase #2: JSEA Petrochemical Site Edition (OKF 17-SKU v2.0.0)
+│   └── jsea-petrochemical-site/     # Showcase #2: JSEA Petrochemical Site Edition (OKF 17-SKU v2.0.2)
 │       ├── cartridge.js
 │       └── SPEC.md
 ├── scripts/
