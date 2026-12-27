@@ -13,7 +13,7 @@
 
 </details>
 
-> **หมายเหตุแผนภาพ (Illustrative Diagram Note):** แผนภาพด้านบนสรุปภาพรวมสถาปัตยกรรมเพื่อความเข้าใจอย่างรวดเร็ว — ในโค้ดจริง `Heikkilä ISI ≥ 24` จัดเป็น **`[SOP / HARD GATE]` (`GATE-05`)**, `Anti-Garbage-In` เป็นคำเตือนแบบไม่บล็อกการคัดลอก, และ `HARNESS_VERIFIER` เป็น **Evolution Seam** สำหรับต่อยอดโหมด Agentic (ยังไม่รันอัตโนมัติในหน้าเว็บออฟไลน์)
+> **หมายเหตุแผนภาพ (Illustrative Diagram Note):** แผนภาพด้านบนสรุปภาพรวมสถาปัตยกรรมเพื่อความเข้าใจอย่างรวดเร็ว — ในโค้ดจริง `Heikkilä ISI ≥ 24` จัดเป็น **`[SOP / HARD GATE]` (`GATE-05`)**, `Anti-Garbage-In` เป็นคำเตือนแบบไม่บล็อกการคัดลอก, และ **`Post-Flight Verifier` (`HARNESS_VERIFIER`)** เปิดใช้งานเป็นลิ้นชักพับเก็บได้ใต้ AI Context Console ให้ผู้ใช้กดวางคำตอบจาก AI กลับมาตรวจตามสัญญาได้ทันทีแบบออฟไลน์
 
 ---
 
@@ -25,6 +25,7 @@
 | **[`dist/erm-decision-aid.html`](./dist/erm-decision-aid.html)** | **ช่วยผู้บริหารและเจ้าของโครงการ** ชะลอการด่วนตัดสินใจและมองเห็นจุดเสี่ยงที่ถอยกลับไม่ได้ก่อนอนุมัติงานใหญ่ **ด้วยวิธี** เทียบระดับความเสี่ยงกับเกณฑ์หยุดบังคับส่งต่อผู้มีอำนาจอย่างตรงไปตรงมา ต่างจากการถาม AI ตรงๆ ที่มักคล้อยตามผู้ถาม พร้อมซ่อนชื่อโครงการและข้อมูลติดต่อให้อัตโนมัติ | **Pilot #1 — ERM / GRC Strategic Decision Aid:** ตัวอย่างจริงพร้อม 5×5 Risk Heat Matrix, 4-Axis Radar, 5 Interference Rules, Hard-Stop Gate, DLP Auto-Mask และ M365 Copilot Mode |
 | **[`dist/jsea-process-safety.html`](./dist/jsea-process-safety.html)** | **ช่วยหัวหน้างานและทีมความปลอดภัยทั่วไป** จับ "จุดบอดอันตราย" และทบทวนมาตรการป้องกันก่อนเริ่มงานเสี่ยง **ด้วยวิธี** ใช้เกณฑ์หยุดงานสากลคู่กับคู่มือเล่าบริบทหน้างาน ช่วยให้ได้ตาราง JSEA ที่รัดกุมกว่าการถาม AI เปล่าๆ แม้ยังไม่ได้ใส่ระเบียบเฉพาะโรงงาน และยังชี้จุดที่องค์กรควรต่อยอดเพิ่มให้ด้วย | **Showcase #1 (Before) — JSEA Safety & Safeguard Challenge (General Baseline · `v1.5.2`):** ตัวอย่างสาธิตแบบ **Zero-Local-Context** พร้อมปุ่มคู่มือวิธีใช้, Anti-Garbage-In Warning และ Stateless AI Primer เพื่อการศึกษาและทำ Pilot Run |
 | **[`dist/jsea-petrochemical-site.html`](./dist/jsea-petrochemical-site.html)** | **ช่วยทีมหน้างานและวิศวกรโรงงานปิโตรเคมี** ดักจับอันตรายเฉพาะทางก่อนเปิดระบบ ล้างถัง หรือเดินเครื่องหลังซ่อม (เช่น คราบไฟลุกเอง ก๊าซพิษก้นบ่อ อะไหล่ผิดสเปก หรือทีมงานล้าเกิน 12 ชม.) **ด้วยวิธี** ฝังกฎหยุดงานเฉพาะทางปิโตรเคมีและคู่มือกรอกข้อมูลไว้ในไฟล์เดียว พร้อมล็อกป้าย "ห้ามเริ่มงาน" จนกว่าผู้มีอำนาจจะตรวจหลักฐานครบ ต่างจากรุ่นทั่วไปที่อิงเกณฑ์สากลอย่างเดียว | **Showcase #2 (After) — JSEA Petrochemical Site Edition (`v2.0.2` · OKF 17-SKU):** ต่อยอดผ่าน **Stage 3 Human Calibration** ฝัง SCE Multiplier (`1.5x/1.2x/1.0x`), 7 Hard Gates (`GATE-01..07`), API 579 `RSF < 0.90`, `ISI ≥ 24`, ปุ่มคู่มือ Input Awareness และ DLP เฉพาะไซต์ 5 รูปแบบ |
+| **[`dist/boardroom-voice-briefing.html`](./dist/boardroom-voice-briefing.html)** | **ช่วยเลขานุการบริษัท ฝ่ายกลยุทธ์ และผู้เตรียมสไลด์ผู้บริหาร** แปลงเอกสารพรีรีดยาวๆ ให้เป็นสคริปต์พูดที่คมชัดและพร้อมอัดเสียงโดยไม่ให้ AI แอบตัดสินใจแทนบอร์ด **ด้วยวิธี** แยกโหมดวาระตัดสินใจบอร์ดกับโหมดสื่อสารวัฒนธรรมองค์กร (Section 14A), จับช่องว่างผู้รับผิดชอบ/คำโอ้อวดไร้ความเสี่ยง, ล็อกคำอ่านเฉพาะทาง, และตรวจสคริปต์ขากลับจาก AI ได้ในไฟล์เดียวโดยไม่ง้อเน็ต | **Showcase #3 — Boardroom Voice & Culture Briefing Harness (`v1.1.0`):** สังเคราะห์จาก `BoardroomVoiceAgent` v3.0 + Section 14A + 8 BRP Patterns (`>=2` anchors, `triggers_backpressure: false`), แยก `Pre-Read` vs `Draft Script Audit`, พจนานุกรมคำอ่าน, DLP รหัสวาระ/ดีล และ Post-Flight Verifier |
 
 ---
 
@@ -43,9 +44,9 @@
 ```text
 ├── AGENTS.md                        # กติกา 3-Phase Cartridge Factory สำหรับ Coding Agent ที่ mount repo นี้
 ├── kernel/                          # Immutable Kernel (ไม่ต้องแก้เมื่อเพิ่มโดเมนใหม่)
-│   ├── shell.html                   # โครงหน้าเว็บ + จุดเสียบ CARTRIDGE + ปุ่มคู่มือ/Modal + Print layout
+│   ├── shell.html                   # โครงหน้าเว็บ + จุดเสียบ CARTRIDGE + ปุ่มคู่มือ/Modal + Post-Flight Verifier + Print layout
 │   ├── theme.css                    # Enterprise Paper / Slate-Ink (WCAG AA) + AI Console
-│   └── kernel.js                    # Pure-JS SHA-256, DLP Gate, Session-Only RAM, Context Bridge + Appendix/Guide Seam, Verifier Hook
+│   └── kernel.js                    # Pure-JS SHA-256, DLP Gate, Session-Only RAM, Context Bridge + Appendix/Guide Seam, Post-Flight Verifier
 ├── prompts/                         # โมดูลเสริม Cartridge Factory (Rule & Epistemology Extractor)
 │   ├── MASTER_DEEP_RESEARCH_PROMPT.md  # แม่แบบ Deep Research 7 หมวด แมป 1:1 เข้าป้ายของ Kernel
 │   └── CARTRIDGE_COMPILER_PROMPT.md    # แม่แบบแปลงรายงาน Deep Research -> cartridge.js พร้อม Human Gate
@@ -57,7 +58,10 @@
 │   ├── jsea-process-safety/         # Showcase #1: JSEA General Baseline (Zero-Local-Context v1.5.2)
 │   │   ├── cartridge.js
 │   │   └── SPEC.md
-│   └── jsea-petrochemical-site/     # Showcase #2: JSEA Petrochemical Site Edition (OKF 17-SKU v2.0.2)
+│   ├── jsea-petrochemical-site/     # Showcase #2: JSEA Petrochemical Site Edition (OKF 17-SKU v2.0.2)
+│   │   ├── cartridge.js
+│   │   └── SPEC.md
+│   └── boardroom-voice-briefing/    # Showcase #3: Boardroom Voice & Section 14A Culture Briefing (v1.1.0)
 │       ├── cartridge.js
 │       └── SPEC.md
 ├── scripts/
@@ -78,7 +82,7 @@
 3. **Pure-JS SHA-256 Rule Integrity & Audit Stamp:** สคริปต์ `pack_harness.py` ประทับ `RULES_SHA256` ของบล็อกกฎลงในไฟล์บิลด์ และ Kernel ตรวจสอบซ้ำตอนเปิดด้วย Pure-JS SHA-256 (ทำงานได้แม้เปิดผ่าน `file://`) หากมีการแก้กฎในเครื่องโดยไม่บิลด์ใหม่จะแจ้ง **`⚠ UNVERIFIED LOCAL EDIT`** ทันที
 4. **Epistemic Clarity (แยกชั้นความน่าเชื่อถือ):** ติดป้ายชัดเจนทุกบรรทัดระหว่าง **`[SOP / HARD GATE]`** (กฎแข็งบังคับหยุด/ยกระดับ), **`[DETERMINISTIC CALC]`** (สูตรคำนวณจากโค้ด) และ **`[HEURISTIC]`** (ข้อสะท้อนคิด)
 5. **Multi-LLM Host Switch & Stateless AI Primer:** สลับระหว่าง **`🌐 General LLM`** (ChatGPT / Claude / Gemini + Steward Memory Hook) กับ **`🏢 M365 Copilot`** (BLUF กระชับคุมความยาว `≤ 2,500 chars` + Abstention Guardrail) พร้อมจุดเสียบ **`contextAppendix`** ให้แต่ละ Cartridge แนบ Primer สั้นๆ สำหรับ AI ที่เพิ่งเปิดแชตใหม่โดยไม่มีบริบทเดิม
-6. **Portable Memory & Evolution Seam:** ปุ่ม **`📝 คัดลอก Steward Log (.md)`** ส่งออกเข้ากับ **[living-context-steward](https://github.com/rujirawanich-visarut/living-context-steward)** (`3. Working Memory` / `4. CO-EVOLUTION LOG`) พร้อมจุดเสียบ `window.HARNESS_VERIFIER.validate()` สำหรับต่อยอดสู่ Closed-Loop Agentic Harness ในอนาคต
+6. **Portable Memory & Post-Flight Verifier Loop:** ปุ่ม **`📝 คัดลอก Steward Log (.md)`** ส่งออกเข้ากับ **[living-context-steward](https://github.com/rujirawanich-visarut/living-context-steward)** (`3. Working Memory` / `4. CO-EVOLUTION LOG`) พร้อมลิ้นชักพับเก็บได้ **`✓ Post-Flight Verifier`** (`window.HARNESS_VERIFIER.validate()` + optional `customValidate` hook) ให้วางคำตอบจาก AI กลับมาตรวจโครงสร้าง `Frame/Warn/Yield`, คำต้องห้าม, Escalation Gate และกฎเฉพาะโดเมนพร้อมคัดลอก `Repair Prompt` ได้ทันทีในหน้าเว็บออฟไลน์
 
 ---
 
@@ -102,6 +106,7 @@ Stage 1: Intent ──► Stage 2: Deep Research ──► Stage 3: Human Calibr
 
 ## Companion Ecosystem
 
+- **[BoardroomVoiceAgent](https://github.com/rujirawanich-visarut/BoardroomVoiceAgent)** — ต้นแบบสถาปัตยกรรม Pre-Decision Clarity Layer, Non-Overridable Semantic Backpressure, Human Accountability Lock, Section 14A Culture Talk และคลัง 8 Boardroom Decision Patterns ที่นำมาสร้างเป็น `dist/boardroom-voice-briefing.html`
 - **[JSEA](https://github.com/rujirawanich-visarut/JSEA)** — แรงบันดาลใจและฐานแนวคิดด้าน Process Safety JSEA (`Hazard Blind-Spot Mapper` + `Safeguard Challenge Assistant`) ที่สาธิตแนวทางยกระดับจาก General Baseline ไปสู่ระบบคัดกรองความปลอดภัยเชิงลึกเมื่อมี Local Context ของโรงงานจริง
 - **[lumei-pocket-oracle](https://github.com/rujirawanich-visarut/lumei-pocket-oracle)** — ต้นแบบสถาปัตยกรรม Neuro-Symbolic Offline HTML & Context Bridge
 - **[living-context-steward](https://github.com/rujirawanich-visarut/living-context-steward)** — Portable Human-Owned Memory & SHA-256 Governed Co-Evolution Harness

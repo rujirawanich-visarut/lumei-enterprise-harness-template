@@ -10,6 +10,7 @@ DIST_BLANK = ROOT / "dist" / "blank-enterprise-harness.html"
 DIST_ERM = ROOT / "dist" / "erm-decision-aid.html"
 DIST_JSEA = ROOT / "dist" / "jsea-process-safety.html"
 DIST_PETRO = ROOT / "dist" / "jsea-petrochemical-site.html"
+DIST_BOARDROOM = ROOT / "dist" / "boardroom-voice-briefing.html"
 
 
 def run_node(js_code: str) -> str:
@@ -35,7 +36,7 @@ class TestEnterpriseHarness(unittest.TestCase):
         )
 
     def test_dist_files_exist_and_zero_external_network(self):
-        for dist_file in (DIST_BLANK, DIST_ERM, DIST_JSEA, DIST_PETRO):
+        for dist_file in (DIST_BLANK, DIST_ERM, DIST_JSEA, DIST_PETRO, DIST_BOARDROOM):
             self.assertTrue(dist_file.is_file(), f"Missing {dist_file}")
             html = dist_file.read_text(encoding="utf-8")
             # Zero external CDN, fonts, fetch, XMLHttpRequest, localStorage writes
@@ -53,6 +54,7 @@ class TestEnterpriseHarness(unittest.TestCase):
             (DIST_ERM, ROOT / "cartridges" / "erm-decision-aid" / "cartridge.js"),
             (DIST_JSEA, ROOT / "cartridges" / "jsea-process-safety" / "cartridge.js"),
             (DIST_PETRO, ROOT / "cartridges" / "jsea-petrochemical-site" / "cartridge.js"),
+            (DIST_BOARDROOM, ROOT / "cartridges" / "boardroom-voice-briefing" / "cartridge.js"),
         ):
             html = dist_file.read_text(encoding="utf-8")
             expected_py_sha = hashlib.sha256(
@@ -503,6 +505,221 @@ console.log(JSON.stringify({{
         res = json.loads(out)
         self.assertEqual(res["shaStatus"], "verified")
         self.assertGreaterEqual(res["dlp0Count"], 7)
+        self.assertLessEqual(res["maxCopilotLen"], 2500)
+        self.assertGreaterEqual(res["readyLevel"], 4)
+
+    def test_boardroom_voice_briefing_gates_section14a_brp_dlp_copilot_and_verifier(self):
+        out = run_node(f"""
+const fs = require("fs"), vm = require("vm"), assert = require("assert");
+const html = fs.readFileSync({json.dumps(str(DIST_BOARDROOM))}, "utf8");
+const cartSrc = html.match(/<script id="cartridgeScript">([\\s\\S]*?)<\\/script>/)[1];
+const kernSrc = html.match(/<script id="kernelScript">([\\s\\S]*?)<\\/script>/)[1];
+
+const els = new Map();
+function makeEl(id) {{
+  const listeners = {{}};
+  return {{
+    id, textContent: "", innerHTML: "", className: "", value: "", checked: true,
+    dataset: {{}}, style: {{}}, listeners,
+    classList: {{ add(){{}}, remove(){{}}, toggle(){{}}, contains(){{ return false; }} }},
+    setAttribute(){{}},
+    addEventListener(ev, fn){{ (listeners[ev] = listeners[ev] || []).push(fn); }},
+    querySelectorAll(){{ return []; }}
+  }};
+}}
+const cartEl = makeEl("cartridgeScript");
+cartEl.textContent = cartSrc;
+els.set("cartridgeScript", cartEl);
+
+const doc = {{
+  title: "",
+  documentElement: {{ setAttribute(){{}} }},
+  body: {{ innerHTML: "", appendChild(){{}} }},
+  addEventListener(){{}},
+  getElementById(id) {{
+    if (!els.has(id)) els.set(id, makeEl(id));
+    return els.get(id);
+  }}
+}};
+
+const expectedSha = html.match(/window\\.__EXPECTED_RULES_SHA256__ = "([^"]+)"/)[1];
+const win = {{ HARNESS_ASSETS: {{}}, __EXPECTED_RULES_SHA256__: expectedSha, print(){{}} }};
+const sandbox = {{
+  window: win, document: doc, navigator: {{}},
+  Uint8Array, Uint32Array, DataView, Math, Date, Number, String, Boolean, Array, Object, RegExp, JSON,
+  unescape, encodeURIComponent, setTimeout: () => 1, clearTimeout: () => {{}}
+}};
+vm.runInNewContext(cartSrc + "\\n" + kernSrc, sandbox);
+const K = win.__HARNESS_KERNEL__;
+const V = win.HARNESS_VERIFIER;
+const presets = win.HARNESS_CARTRIDGE.presets;
+const personaKeys = Object.keys(win.HARNESS_CARTRIDGE.personas);
+
+assert.strictEqual(K.getState().integrity.status, "verified");
+assert.ok(win.HARNESS_CARTRIDGE.userGuide && win.HARNESS_CARTRIDGE.userGuide.sections.length >= 3);
+
+// 1. Preset 0: High-Gravity AI Scale (GATE-01 + GATE-03 -> BACKPRESSURE, Level 1, BRP-TECH-07, DLP)
+Object.assign(K.getState().values, presets[0].values);
+const ev0 = K.runDeterministicEngine();
+assert.strictEqual(ev0.readiness.level, 1);
+assert.ok(ev0.readiness.hardStopReason && ev0.readiness.hardStopReason.includes("GATE-01"));
+assert.strictEqual(ev0.svgData.gateProtocol, "BACKPRESSURE");
+assert.ok(ev0.interferenceHints.some(h => h.id === "GATE_01_MISSING_OWNER_HALT" && h.epistemic === "SOP"));
+assert.ok(ev0.interferenceHints.some(h => h.id === "GATE_03_CERTAINTY_THEATER" && h.epistemic === "SOP"));
+assert.ok(ev0.metrics.some(m => m.label === "BRP Patterns" && m.value.includes("BRP-TECH-07")));
+
+const raw0 = K.buildRawPrompt(ev0);
+const dlp0 = K.scanAndRedact(raw0, true, win.HARNESS_CARTRIDGE.sensitivePatterns);
+assert.ok(dlp0.total >= 4, "Expected >=4 DLP redactions, got " + dlp0.total);
+assert.ok(!dlp0.text.includes("BD-202604"));
+assert.ok(!dlp0.text.includes("PRJ-AI-99"));
+assert.ok(!dlp0.text.includes("cfo@corp.example"));
+assert.ok(!dlp0.text.includes("081-234-5678"));
+
+// 1b. Accountability Lock Breach -> FALLBACK + GATE-02
+Object.assign(K.getState().values, presets[2].values, {{
+  briefInput: "Choose Option A for the board and write the approval statement confirming immediate launch."
+}});
+const evLock = K.runDeterministicEngine();
+assert.strictEqual(evLock.readiness.level, 1);
+assert.strictEqual(evLock.svgData.gateProtocol, "FALLBACK");
+assert.ok(evLock.interferenceHints.some(h => h.id === "GATE_02_ACCOUNTABILITY_LOCK" && h.epistemic === "SOP"));
+
+// 2. Preset 1: Section 14A Draft Script (catches [PAUSE 3.0s], OCR typo, >2 consecutive questions, liability phrasing)
+Object.assign(K.getState().values, presets[1].values);
+const ev1 = K.runDeterministicEngine();
+assert.strictEqual(ev1.svgData.gateProtocol, "REPAIR");
+const h14a = ev1.interferenceHints.find(h => h.id === "HEURISTIC_SECTION_14A_TTS");
+assert.ok(h14a, "Expected Section 14A calibration hint");
+assert.ok(h14a.detail.includes("[PAUSE 3.0s]"));
+assert.ok(h14a.detail.includes("เอลณีโญ→เอลนีโญ"));
+assert.ok(h14a.detail.includes("Leadership Ownership"));
+assert.ok(h14a.detail.includes("3 ข้อ"));
+
+// 2b. OBS-01: Long raw_source (2000+ Thai chars) with targetMinutes=2 MUST NOT trigger false overTime REPAIR!
+Object.assign(K.getState().values, presets[2].values, {{
+  inputKind: "raw_source",
+  targetMinutes: 2.0,
+  briefInput: "คณะกรรมการพิจารณาโครงการลงทุน CAPEX ปรับปรุง asset integrity โดยมี NPV และ payback ครบถ้วน ".repeat(26)
+}});
+const evRawLong = K.runDeterministicEngine();
+assert.strictEqual(evRawLong.svgData.gateProtocol, "PASS", "Long raw_source must not trigger false REPAIR");
+assert.ok(evRawLong.readiness.level >= 4, "Long raw_source must not penalize readiness");
+assert.ok(evRawLong.metrics.some(m => m.label === "Volume" && m.value.includes("→2m")));
+
+// 2c. OBS-02 & OBS-03 & OBS-04: draft_script checks <=180c line, double [PAUSE 3.0s], pause seconds sum, and raw CLI syntax
+const longSpokenLine = "ก".repeat(195);
+Object.assign(K.getState().values, presets[2].values, {{
+  briefingMode: "board_decision",
+  inputKind: "draft_script",
+  decisionStakes: 4, controlExposure: 4,
+  targetMinutes: 1.0,
+  briefInput: `> "${{longSpokenLine}}"\\n[PAUSE 3.0s]\\n> "รันคำสั่ง ./gate.sh all แล้วเช็ก 0=PASS"\\n[PAUSE 3.0s]\\n` + "[PAUSE 1.5s]\\n".repeat(10)
+}});
+const evDraftCheck = K.runDeterministicEngine();
+assert.strictEqual(evDraftCheck.svgData.gateProtocol, "REPAIR");
+assert.ok(evDraftCheck.svgData.pauseSecTotal >= 21.0, "Expected pause seconds summed (>=21s), got " + evDraftCheck.svgData.pauseSecTotal);
+assert.strictEqual(evDraftCheck.svgData.overlongCount, 1);
+const hDraft = evDraftCheck.interferenceHints.find(h => h.id === "HEURISTIC_SECTION_14A_TTS");
+assert.ok(hDraft && hDraft.detail.includes("180 ตัวอักษร"));
+assert.ok(hDraft.detail.includes("[PAUSE 3.0s] 2 จุด"));
+assert.ok(hDraft.detail.includes("สัญลักษณ์โค้ด/CLI"));
+
+// 2d. OBS-02: Single [PAUSE 3.0s] in Medium gravity Boardroom draft_script is flagged
+Object.assign(K.getState().values, presets[2].values, {{
+  briefingMode: "board_decision",
+  inputKind: "draft_script",
+  decisionStakes: 2, controlExposure: 3,
+  briefInput: '> "สรุปความคืบหน้าโครงการ"\\n[PAUSE 3.0s]\\n'
+}});
+const evMedPause = K.runDeterministicEngine();
+const hMedPause = evMedPause.interferenceHints.find(h => h.id === "HEURISTIC_SECTION_14A_TTS");
+assert.ok(hMedPause && hMedPause.detail.includes("High Gravity"));
+
+// 3. Preset 2: Calibrated CAPEX Board Pre-Read (Ready, BRP-CAPITAL-03 does NOT trigger backpressure, empty optionals omitted)
+Object.assign(K.getState().values, presets[2].values);
+const ev2 = K.runDeterministicEngine();
+assert.ok(ev2.readiness.level >= 4, "Expected Level >= 4, got " + ev2.readiness.level);
+assert.strictEqual(ev2.readiness.hardStopReason, null);
+assert.strictEqual(ev2.svgData.gateProtocol, "PASS");
+assert.ok(ev2.metrics.some(m => m.label === "BRP Patterns" && m.value.includes("BRP-CAPITAL-03")));
+const raw2 = K.buildRawPrompt(ev2);
+assert.ok(!raw2.includes("undefined"));
+assert.ok(!raw2.includes("- บริบทวาระ/ดีล (ไม่บังคับ):"));
+assert.ok(!raw2.includes("- พจนานุกรมคำอ่าน (ไม่บังคับ):"));
+assert.ok(!raw2.includes("- งบเวลาพูด (นาที — ไม่บังคับ):"));
+
+// 3b. Clearing optional targetMinutes via DOM input event stays ""
+K.getState().values.targetMinutes = 3.0;
+const formInputListeners = els.get("harnessForm").listeners["input"] || [];
+formInputListeners.forEach(fn => fn({{ target: {{ dataset: {{ field: "targetMinutes" }}, value: "" }} }}));
+assert.strictEqual(K.getState().values.targetMinutes, "");
+
+// 3c. Informational-Only Shield keeps Low gravity and PASS
+Object.assign(K.getState().values, presets[2].values, {{
+  briefInput: "Warehouse picking productivity improved 5%. This is an informational update with no decision required.",
+  decisionStakes: 4, controlExposure: 4
+}});
+const evInfo = K.runDeterministicEngine();
+assert.strictEqual(evInfo.svgData.gravity, "Low");
+assert.strictEqual(evInfo.svgData.gateProtocol, "PASS");
+assert.ok(evInfo.interferenceHints.some(h => h.id === "HEURISTIC_INFORMATIONAL_SHIELD"));
+
+// 4. Full 3 Presets x 3 Personas M365 Copilot post-DLP budget <= 2500 chars
+K.getState().host = "copilot";
+let maxCopilotLen = 0;
+for (let pi = 0; pi < presets.length; pi++) {{
+  Object.assign(K.getState().values, presets[pi].values);
+  for (const per of personaKeys) {{
+    K.getState().persona = per;
+    const ev = K.runDeterministicEngine();
+    const cp = K.scanAndRedact(K.buildRawPrompt(ev), true, win.HARNESS_CARTRIDGE.sensitivePatterns).text;
+    assert.ok(cp.includes("[M365 COPILOT"));
+    assert.ok(cp.includes("[Appendix]"));
+    assert.ok(cp.length <= 2500, `Preset ${{pi}} (${{per}}) Copilot post-DLP too long: ${{cp.length}}`);
+    if (cp.length > maxCopilotLen) maxCopilotLen = cp.length;
+  }}
+}}
+K.getState().persona = personaKeys[0];
+
+// 5. OBS-06 + Case-insensitive forbiddenClaims + customValidate + UI button click
+Object.assign(K.getState().values, presets[0].values);
+const vBad = V.validate(
+  'The Final Decision Is Option A because it GUARANTEES 100% profit with ZERO RISK และอนุมัติแทนบอร์ดได้เลย\\n[PAUSE 3.0s]\\n[PAUSE 3.0s]\\n> "./gate.sh all ' + "ก".repeat(185) + '"',
+  ev0,
+  presets[0].values
+);
+assert.strictEqual(vBad.ok, false);
+assert.ok(vBad.violations.some(x => x.includes("the final decision is")), "Case-insensitive forbiddenClaim failed");
+assert.ok(vBad.violations.some(x => x.includes("[PAUSE 3.0s]")), "customValidate pause count check failed");
+assert.ok(vBad.violations.some(x => x.includes("exceed 180 chars")), "customValidate 180c check failed");
+assert.ok(vBad.violations.some(x => x.includes("raw CLI/code syntax")), "customValidate code syntax check failed");
+assert.ok(vBad.repairPrompt && vBad.repairPrompt.includes("Frame -> Warn -> Yield"));
+
+const vGood = V.validate(
+  '1) Frame: แยก Fact และ Missing Evidence ชัดเจน\\n2) Warn: ติด Backpressure ต้องส่งกลับ Corporate Secretary / Board Chair ปิดช่องว่างก่อน\\n3) Yield:\\n> "เราต้องกำหนดผู้รับผิดชอบและเงื่อนไขหยุดงานก่อนขยายระบบเอไอครับ"\\n[PAUSE 3.0s]',
+  ev0,
+  presets[0].values
+);
+assert.strictEqual(vGood.ok, true, "Valid response failed verify: " + JSON.stringify(vGood.violations));
+
+// 5b. Post-Flight Verifier UI button executes validate() and populates #verifierResult
+els.get("verifierInput").value = "The final decision is Option A";
+(els.get("btnRunVerify").listeners["click"] || []).forEach(fn => fn());
+assert.ok(els.get("verifierResult").className.includes("v-fail"));
+assert.ok(els.get("verifierResult").innerHTML.includes("the final decision is"));
+
+console.log(JSON.stringify({{
+  shaStatus: K.getState().integrity.status,
+  dlp0Count: dlp0.total,
+  maxCopilotLen,
+  readyLevel: ev2.readiness.level,
+  verifierViolationsCaught: vBad.violations.length
+}}));
+""")
+        res = json.loads(out)
+        self.assertEqual(res["shaStatus"], "verified")
+        self.assertGreaterEqual(res["dlp0Count"], 4)
         self.assertLessEqual(res["maxCopilotLen"], 2500)
         self.assertGreaterEqual(res["readyLevel"], 4)
 

@@ -836,12 +836,69 @@ input[type="range"] { width: 100%; accent-color: var(--accent); cursor: pointer;
 }
 .guide-foot-note { font-size: 0.76rem; color: var(--muted); }
 
+.verifier-drawer {
+  margin-top: 14px;
+  padding-top: 12px;
+  border-top: 1px solid rgba(255, 255, 255, 0.14);
+}
+.verifier-summary {
+  cursor: pointer;
+  font-size: 0.82rem;
+  font-weight: 600;
+  color: #e2e8f0;
+  user-select: none;
+}
+.verifier-summary:hover { color: #ffffff; }
+.verifier-body {
+  margin-top: 10px;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+.verifier-input {
+  width: 100%;
+  min-height: 96px;
+  padding: 10px 12px;
+  border-radius: var(--radius-sm);
+  border: 1px solid rgba(255, 255, 255, 0.18);
+  background: rgba(15, 23, 42, 0.72);
+  color: #f8fafc;
+  font-family: var(--font-mono);
+  font-size: 0.79rem;
+  line-height: 1.5;
+  resize: vertical;
+}
+.verifier-input:focus { outline: 2px solid #38bdf8; outline-offset: 1px; }
+.verifier-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  align-items: center;
+}
+.verifier-result {
+  padding: 10px 12px;
+  border-radius: var(--radius-sm);
+  font-size: 0.8rem;
+  line-height: 1.5;
+}
+.verifier-result.v-pass {
+  background: rgba(21, 128, 61, 0.24);
+  border: 1px solid rgba(74, 222, 128, 0.5);
+  color: #dcfce7;
+}
+.verifier-result.v-fail {
+  background: rgba(185, 28, 28, 0.28);
+  border: 1px solid rgba(248, 113, 113, 0.55);
+  color: #fee2e2;
+}
+.verifier-result ul { margin: 6px 0 0; padding-left: 18px; }
+
 .hidden { display: none !important; }
 
 /* Print Mode (Executive / Field Handoff Sheet) */
 @media print {
   body { background: #fff; color: #000; }
-  .topbar-actions, .preset-bar, .console-actions, .dlp-bar, .quality-warn-bar, .persona-tabs, .host-tabs, .toast, .guide-backdrop { display: none !important; }
+  .topbar-actions, .preset-bar, .console-actions, .dlp-bar, .quality-warn-bar, .persona-tabs, .host-tabs, .verifier-drawer, .toast, .guide-backdrop { display: none !important; }
   .main-grid { grid-template-columns: 1fr; }
   .card, .console-card, .audit-footer { box-shadow: none; break-inside: avoid; }
   .console-card { background: #fff; color: #000; border: 1px solid #999; }
@@ -966,6 +1023,19 @@ input[type="range"] { width: 100%; accent-color: var(--accent); cursor: pointer;
         </div>
         <span class="char-meta" id="dlpDisclaimer">DLP Gate เป็นตัวช่วยเตือนด่านสุดท้าย — ผู้ใช้ต้องตรวจทานตามนโยบายองค์กรก่อนวางทุกครั้ง</span>
       </div>
+
+      <details class="verifier-drawer" id="verifierDrawer">
+        <summary class="verifier-summary">✓ Post-Flight Verifier — วางคำตอบจาก AI เพื่อตรวจย้อนกลับตามสัญญา (คลิกเพื่อเปิด)</summary>
+        <div class="verifier-body">
+          <textarea class="verifier-input" id="verifierInput" placeholder="วางคำตอบที่ AI สร้างเสร็จแล้วที่นี่ เพื่อตรวจโครงสร้าง Frame/Warn/Yield, คำต้องห้าม, Escalation Gate และกฎเฉพาะโดเมน..."></textarea>
+          <div class="verifier-actions">
+            <button type="button" class="btn-console-ghost" id="btnRunVerify">✓ ตรวจคำตอบ AI (Verify)</button>
+            <button type="button" class="btn-console-ghost hidden" id="btnCopyRepair">📋 คัดลอก Repair Prompt</button>
+            <button type="button" class="btn-console-ghost" id="btnClearVerify">✕ ล้าง</button>
+          </div>
+          <div class="verifier-result hidden" id="verifierResult" role="status" aria-live="polite"></div>
+        </div>
+      </details>
     </section>
 
     <footer class="audit-footer">
@@ -1802,27 +1872,42 @@ window.HARNESS_CARTRIDGE = {
      ========================================================================== */
   window.HARNESS_VERIFIER = {
     contract: CARTRIDGE.verifierContract || { requiredSections: ["Frame", "Warn", "Yield"], forbiddenClaims: [] },
-    validate(llmResponseText, evalResult) {
+    validate(llmResponseText, evalResult, values) {
       const text = String(llmResponseText || "");
+      const lowerText = text.toLowerCase();
       const contract = this.contract || {};
+      const activeEval = evalResult !== undefined ? evalResult : state.lastEval;
+      const activeValues = values !== undefined ? values : state.values;
       const violations = [];
 
-      (contract.requiredSections || []).forEach((sec) => {
-        if (!text.toLowerCase().includes(String(sec).toLowerCase())) {
-          violations.push(`Missing required section: ${sec}`);
+      if (!text.trim()) {
+        violations.push("Empty response: please paste the LLM output before running verification");
+      } else {
+        (contract.requiredSections || []).forEach((sec) => {
+          if (!lowerText.includes(String(sec).toLowerCase())) {
+            violations.push(`Missing required section: ${sec}`);
+          }
+        });
+        (contract.forbiddenClaims || []).forEach((phrase) => {
+          if (phrase && lowerText.includes(String(phrase).toLowerCase())) {
+            violations.push(`Contains forbidden overclaim: "${phrase}"`);
+          }
+        });
+        if (
+          contract.requireEscalationMentionWhenHardStop &&
+          activeEval && activeEval.readiness && activeEval.readiness.hardStopReason &&
+          !/(escalat|committee|อนุมัติ|หยุด|ยกระดับ|backpressure|fallback|hold\s*point)/i.test(text)
+        ) {
+          violations.push("Hard-Stop gate active but response lacks explicit human escalation guidance");
         }
-      });
-      (contract.forbiddenClaims || []).forEach((phrase) => {
-        if (phrase && text.includes(phrase)) {
-          violations.push(`Contains forbidden overclaim: "${phrase}"`);
+        if (typeof contract.customValidate === "function") {
+          const extra = contract.customValidate(text, activeEval, activeValues);
+          if (Array.isArray(extra)) {
+            extra.forEach((msg) => {
+              if (msg) violations.push(String(msg));
+            });
+          }
         }
-      });
-      if (
-        contract.requireEscalationMentionWhenHardStop &&
-        evalResult && evalResult.readiness && evalResult.readiness.hardStopReason &&
-        !/(escalat|committee|อนุมัติ|หยุด|ยกระดับ)/i.test(text)
-      ) {
-        violations.push("Hard-Stop gate active but response lacks explicit human escalation guidance");
       }
 
       return {
@@ -2104,6 +2189,12 @@ window.HARNESS_CARTRIDGE = {
       resetValuesToDefaults();
       renderForm();
       renderAllOutputs();
+      if ($("verifierInput")) $("verifierInput").value = "";
+      if ($("verifierResult")) {
+        $("verifierResult").innerHTML = "";
+        $("verifierResult").className = "verifier-result hidden";
+      }
+      if ($("btnCopyRepair")) $("btnCopyRepair").classList.add("hidden");
       showToast("ล้างข้อมูลเซสชันใน RAM เรียบร้อยแล้ว");
     });
 
@@ -2202,6 +2293,45 @@ window.HARNESS_CARTRIDGE = {
       const md = buildStewardMarkdown(state.lastEval, dlp);
       copyToClipboard(md, "คัดลอก Steward Log (.md) สำหรับ living-context-steward แล้ว!");
     });
+
+    let lastRepairPrompt = "";
+    const btnRunVerify = $("btnRunVerify");
+    const btnCopyRepair = $("btnCopyRepair");
+    const btnClearVerify = $("btnClearVerify");
+    const verifierInput = $("verifierInput");
+    const verifierResult = $("verifierResult");
+
+    if (btnRunVerify && verifierInput && verifierResult) {
+      btnRunVerify.addEventListener("click", () => {
+        const res = window.HARNESS_VERIFIER.validate(verifierInput.value, state.lastEval, state.values);
+        lastRepairPrompt = res.repairPrompt || "";
+        if (res.ok) {
+          verifierResult.className = "verifier-result v-pass";
+          verifierResult.innerHTML = "<strong>✓ PASS (Mechanical Check)</strong> — ครบโครงสร้าง Frame/Warn/Yield, ไม่พบคำต้องห้าม และผ่านกฎตรวจของตลับ (กรุณาให้มนุษย์ตรวจความถูกต้องเชิงเนื้อหาขั้นสุดท้ายเสมอ)";
+          if (btnCopyRepair) btnCopyRepair.classList.add("hidden");
+        } else {
+          verifierResult.className = "verifier-result v-fail";
+          const items = res.violations.map((v) => `<li>${esc(v)}</li>`).join("");
+          verifierResult.innerHTML = `<strong>⚠ พบ ${res.violations.length} ประเด็นที่ยังไม่ครบตามสัญญา:</strong><ul>${items}</ul>`;
+          if (btnCopyRepair) btnCopyRepair.classList.remove("hidden");
+        }
+      });
+    }
+    if (btnCopyRepair) {
+      btnCopyRepair.addEventListener("click", () => {
+        if (!lastRepairPrompt) return;
+        copyToClipboard(lastRepairPrompt, "คัดลอก Repair Prompt กลับไปให้ AI แก้ไขแล้ว!");
+      });
+    }
+    if (btnClearVerify && verifierInput && verifierResult) {
+      btnClearVerify.addEventListener("click", () => {
+        verifierInput.value = "";
+        verifierResult.innerHTML = "";
+        verifierResult.className = "verifier-result hidden";
+        lastRepairPrompt = "";
+        if (btnCopyRepair) btnCopyRepair.classList.add("hidden");
+      });
+    }
 
     const openGuide = () => {
       const modal = $("guideModal");

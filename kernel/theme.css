@@ -828,12 +828,69 @@ input[type="range"] { width: 100%; accent-color: var(--accent); cursor: pointer;
 }
 .guide-foot-note { font-size: 0.76rem; color: var(--muted); }
 
+.verifier-drawer {
+  margin-top: 14px;
+  padding-top: 12px;
+  border-top: 1px solid rgba(255, 255, 255, 0.14);
+}
+.verifier-summary {
+  cursor: pointer;
+  font-size: 0.82rem;
+  font-weight: 600;
+  color: #e2e8f0;
+  user-select: none;
+}
+.verifier-summary:hover { color: #ffffff; }
+.verifier-body {
+  margin-top: 10px;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+.verifier-input {
+  width: 100%;
+  min-height: 96px;
+  padding: 10px 12px;
+  border-radius: var(--radius-sm);
+  border: 1px solid rgba(255, 255, 255, 0.18);
+  background: rgba(15, 23, 42, 0.72);
+  color: #f8fafc;
+  font-family: var(--font-mono);
+  font-size: 0.79rem;
+  line-height: 1.5;
+  resize: vertical;
+}
+.verifier-input:focus { outline: 2px solid #38bdf8; outline-offset: 1px; }
+.verifier-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  align-items: center;
+}
+.verifier-result {
+  padding: 10px 12px;
+  border-radius: var(--radius-sm);
+  font-size: 0.8rem;
+  line-height: 1.5;
+}
+.verifier-result.v-pass {
+  background: rgba(21, 128, 61, 0.24);
+  border: 1px solid rgba(74, 222, 128, 0.5);
+  color: #dcfce7;
+}
+.verifier-result.v-fail {
+  background: rgba(185, 28, 28, 0.28);
+  border: 1px solid rgba(248, 113, 113, 0.55);
+  color: #fee2e2;
+}
+.verifier-result ul { margin: 6px 0 0; padding-left: 18px; }
+
 .hidden { display: none !important; }
 
 /* Print Mode (Executive / Field Handoff Sheet) */
 @media print {
   body { background: #fff; color: #000; }
-  .topbar-actions, .preset-bar, .console-actions, .dlp-bar, .quality-warn-bar, .persona-tabs, .host-tabs, .toast, .guide-backdrop { display: none !important; }
+  .topbar-actions, .preset-bar, .console-actions, .dlp-bar, .quality-warn-bar, .persona-tabs, .host-tabs, .verifier-drawer, .toast, .guide-backdrop { display: none !important; }
   .main-grid { grid-template-columns: 1fr; }
   .card, .console-card, .audit-footer { box-shadow: none; break-inside: avoid; }
   .console-card { background: #fff; color: #000; border: 1px solid #999; }

@@ -126,6 +126,19 @@
         </div>
         <span class="char-meta" id="dlpDisclaimer">DLP Gate เป็นตัวช่วยเตือนด่านสุดท้าย — ผู้ใช้ต้องตรวจทานตามนโยบายองค์กรก่อนวางทุกครั้ง</span>
       </div>
+
+      <details class="verifier-drawer" id="verifierDrawer">
+        <summary class="verifier-summary">✓ Post-Flight Verifier — วางคำตอบจาก AI เพื่อตรวจย้อนกลับตามสัญญา (คลิกเพื่อเปิด)</summary>
+        <div class="verifier-body">
+          <textarea class="verifier-input" id="verifierInput" placeholder="วางคำตอบที่ AI สร้างเสร็จแล้วที่นี่ เพื่อตรวจโครงสร้าง Frame/Warn/Yield, คำต้องห้าม, Escalation Gate และกฎเฉพาะโดเมน..."></textarea>
+          <div class="verifier-actions">
+            <button type="button" class="btn-console-ghost" id="btnRunVerify">✓ ตรวจคำตอบ AI (Verify)</button>
+            <button type="button" class="btn-console-ghost hidden" id="btnCopyRepair">📋 คัดลอก Repair Prompt</button>
+            <button type="button" class="btn-console-ghost" id="btnClearVerify">✕ ล้าง</button>
+          </div>
+          <div class="verifier-result hidden" id="verifierResult" role="status" aria-live="polite"></div>
+        </div>
+      </details>
     </section>
 
     <footer class="audit-footer">

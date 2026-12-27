@@ -366,27 +366,42 @@
      ========================================================================== */
   window.HARNESS_VERIFIER = {
     contract: CARTRIDGE.verifierContract || { requiredSections: ["Frame", "Warn", "Yield"], forbiddenClaims: [] },
-    validate(llmResponseText, evalResult) {
+    validate(llmResponseText, evalResult, values) {
       const text = String(llmResponseText || "");
+      const lowerText = text.toLowerCase();
       const contract = this.contract || {};
+      const activeEval = evalResult !== undefined ? evalResult : state.lastEval;
+      const activeValues = values !== undefined ? values : state.values;
       const violations = [];
 
-      (contract.requiredSections || []).forEach((sec) => {
-        if (!text.toLowerCase().includes(String(sec).toLowerCase())) {
-          violations.push(`Missing required section: ${sec}`);
+      if (!text.trim()) {
+        violations.push("Empty response: please paste the LLM output before running verification");
+      } else {
+        (contract.requiredSections || []).forEach((sec) => {
+          if (!lowerText.includes(String(sec).toLowerCase())) {
+            violations.push(`Missing required section: ${sec}`);
+          }
+        });
+        (contract.forbiddenClaims || []).forEach((phrase) => {
+          if (phrase && lowerText.includes(String(phrase).toLowerCase())) {
+            violations.push(`Contains forbidden overclaim: "${phrase}"`);
+          }
+        });
+        if (
+          contract.requireEscalationMentionWhenHardStop &&
+          activeEval && activeEval.readiness && activeEval.readiness.hardStopReason &&
+          !/(escalat|committee|อนุมัติ|หยุด|ยกระดับ|backpressure|fallback|hold\s*point)/i.test(text)
+        ) {
+          violations.push("Hard-Stop gate active but response lacks explicit human escalation guidance");
         }
-      });
-      (contract.forbiddenClaims || []).forEach((phrase) => {
-        if (phrase && text.includes(phrase)) {
-          violations.push(`Contains forbidden overclaim: "${phrase}"`);
+        if (typeof contract.customValidate === "function") {
+          const extra = contract.customValidate(text, activeEval, activeValues);
+          if (Array.isArray(extra)) {
+            extra.forEach((msg) => {
+              if (msg) violations.push(String(msg));
+            });
+          }
         }
-      });
-      if (
-        contract.requireEscalationMentionWhenHardStop &&
-        evalResult && evalResult.readiness && evalResult.readiness.hardStopReason &&
-        !/(escalat|committee|อนุมัติ|หยุด|ยกระดับ)/i.test(text)
-      ) {
-        violations.push("Hard-Stop gate active but response lacks explicit human escalation guidance");
       }
 
       return {
@@ -668,6 +683,12 @@
       resetValuesToDefaults();
       renderForm();
       renderAllOutputs();
+      if ($("verifierInput")) $("verifierInput").value = "";
+      if ($("verifierResult")) {
+        $("verifierResult").innerHTML = "";
+        $("verifierResult").className = "verifier-result hidden";
+      }
+      if ($("btnCopyRepair")) $("btnCopyRepair").classList.add("hidden");
       showToast("ล้างข้อมูลเซสชันใน RAM เรียบร้อยแล้ว");
     });
 
@@ -766,6 +787,45 @@
       const md = buildStewardMarkdown(state.lastEval, dlp);
       copyToClipboard(md, "คัดลอก Steward Log (.md) สำหรับ living-context-steward แล้ว!");
     });
+
+    let lastRepairPrompt = "";
+    const btnRunVerify = $("btnRunVerify");
+    const btnCopyRepair = $("btnCopyRepair");
+    const btnClearVerify = $("btnClearVerify");
+    const verifierInput = $("verifierInput");
+    const verifierResult = $("verifierResult");
+
+    if (btnRunVerify && verifierInput && verifierResult) {
+      btnRunVerify.addEventListener("click", () => {
+        const res = window.HARNESS_VERIFIER.validate(verifierInput.value, state.lastEval, state.values);
+        lastRepairPrompt = res.repairPrompt || "";
+        if (res.ok) {
+          verifierResult.className = "verifier-result v-pass";
+          verifierResult.innerHTML = "<strong>✓ PASS (Mechanical Check)</strong> — ครบโครงสร้าง Frame/Warn/Yield, ไม่พบคำต้องห้าม และผ่านกฎตรวจของตลับ (กรุณาให้มนุษย์ตรวจความถูกต้องเชิงเนื้อหาขั้นสุดท้ายเสมอ)";
+          if (btnCopyRepair) btnCopyRepair.classList.add("hidden");
+        } else {
+          verifierResult.className = "verifier-result v-fail";
+          const items = res.violations.map((v) => `<li>${esc(v)}</li>`).join("");
+          verifierResult.innerHTML = `<strong>⚠ พบ ${res.violations.length} ประเด็นที่ยังไม่ครบตามสัญญา:</strong><ul>${items}</ul>`;
+          if (btnCopyRepair) btnCopyRepair.classList.remove("hidden");
+        }
+      });
+    }
+    if (btnCopyRepair) {
+      btnCopyRepair.addEventListener("click", () => {
+        if (!lastRepairPrompt) return;
+        copyToClipboard(lastRepairPrompt, "คัดลอก Repair Prompt กลับไปให้ AI แก้ไขแล้ว!");
+      });
+    }
+    if (btnClearVerify && verifierInput && verifierResult) {
+      btnClearVerify.addEventListener("click", () => {
+        verifierInput.value = "";
+        verifierResult.innerHTML = "";
+        verifierResult.className = "verifier-result hidden";
+        lastRepairPrompt = "";
+        if (btnCopyRepair) btnCopyRepair.classList.add("hidden");
+      });
+    }
 
     const openGuide = () => {
       const modal = $("guideModal");

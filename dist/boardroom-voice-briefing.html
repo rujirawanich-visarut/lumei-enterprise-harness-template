@@ -1,0 +1,2928 @@
+<!DOCTYPE html>
+<html lang="th" data-theme="paper">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Boardroom Voice & Culture Briefing Harness — Offline Neuro-Symbolic Harness</title>
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='8' fill='%231e4e68'/%3E%3Ctext x='16' y='21' text-anchor='middle' font-size='14' font-family='monospace' fill='%23ffffff'%3ENH%3C/text%3E%3C/svg%3E">
+  <style>
+/* ==========================================================================
+   LUMEI ENTERPRISE HARNESS KERNEL — DESIGN TOKENS
+   Enterprise Paper (Light) & Slate-Ink (Dark) · WCAG AA · Print-Ready
+   Zero external fonts · Zero CDN · Zero decorative motion
+   ========================================================================== */
+:root {
+  --bg: #f6f4ef;
+  --surface: #ffffff;
+  --surface-2: #efece4;
+  --ink: #1c1917;
+  --ink-2: #44403c;
+  --muted: #6b655e;
+  --border: #dcd6ca;
+  --border-strong: #bfb6a6;
+
+  --accent: #1e4e68;
+  --accent-soft: rgba(30, 78, 104, 0.1);
+  --sop: #b91c1c;
+  --sop-soft: rgba(185, 28, 28, 0.1);
+  --calc: #1d4ed8;
+  --calc-soft: rgba(29, 78, 216, 0.1);
+  --heuristic: #b45309;
+  --heuristic-soft: rgba(180, 83, 9, 0.11);
+  --ok: #15803d;
+  --ok-soft: rgba(21, 128, 61, 0.1);
+
+  /* Signature Dark AI Context Console */
+  --console-bg: #1a1822;
+  --console-surface: #12101a;
+  --console-border: #3a324d;
+  --console-ink: #f3effa;
+  --console-muted: #aba2bf;
+  --console-accent: #c59bfa;
+  --console-btn: #7c3aed;
+  --console-btn-hover: #8b5cf6;
+
+  --radius-sm: 8px;
+  --radius-md: 12px;
+  --radius-lg: 16px;
+  --shadow-sm: 0 1px 4px rgba(28, 25, 23, 0.06);
+  --shadow-md: 0 8px 24px rgba(28, 25, 23, 0.08);
+
+  --font-sans: "IBM Plex Sans Thai", "Noto Sans Thai", "Sarabun", "Sukhumvit Set",
+    -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+  --font-mono: ui-monospace, SFMono-Regular, "SF Mono", Menlo, Consolas, monospace;
+}
+
+[data-theme="ink"] {
+  --bg: #111318;
+  --surface: #181b23;
+  --surface-2: #212531;
+  --ink: #f1f5f9;
+  --ink-2: #cbd5e1;
+  --muted: #94a3b8;
+  --border: #2c3242;
+  --border-strong: #414a60;
+
+  --accent: #60a5fa;
+  --accent-soft: rgba(96, 165, 250, 0.14);
+  --sop: #f87171;
+  --sop-soft: rgba(248, 113, 113, 0.15);
+  --calc: #93c5fd;
+  --calc-soft: rgba(147, 197, 253, 0.14);
+  --heuristic: #fbbf24;
+  --heuristic-soft: rgba(251, 191, 36, 0.14);
+  --ok: #4ade80;
+  --ok-soft: rgba(74, 222, 128, 0.14);
+
+  --console-bg: #0f0d16;
+  --console-surface: #09080f;
+  --shadow-sm: 0 2px 8px rgba(0, 0, 0, 0.35);
+  --shadow-md: 0 10px 28px rgba(0, 0, 0, 0.5);
+}
+
+*, *::before, *::after { box-sizing: border-box; }
+html, body { margin: 0; padding: 0; }
+
+body {
+  font-family: var(--font-sans);
+  background: var(--bg);
+  color: var(--ink);
+  line-height: 1.55;
+  min-height: 100vh;
+  -webkit-font-smoothing: antialiased;
+}
+
+.app-shell {
+  max-width: 1280px;
+  margin: 0 auto;
+  padding: 18px 18px 56px;
+}
+
+/* Topbar */
+.topbar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 14px 18px;
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-lg);
+  box-shadow: var(--shadow-sm);
+  margin-bottom: 18px;
+}
+
+.brand {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  min-width: 220px;
+}
+
+.brand-mark {
+  width: 40px;
+  height: 40px;
+  border-radius: 10px;
+  background: var(--accent-soft);
+  border: 1px solid var(--accent);
+  color: var(--accent);
+  display: grid;
+  place-items: center;
+  font-family: var(--font-mono);
+  font-weight: 700;
+  font-size: 14px;
+  flex-shrink: 0;
+}
+
+.brand-title {
+  margin: 0;
+  font-size: 1.15rem;
+  font-weight: 700;
+  line-height: 1.25;
+}
+
+.brand-sub {
+  font-size: 0.8rem;
+  color: var(--muted);
+  margin-top: 2px;
+}
+
+.topbar-actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+}
+
+/* Buttons */
+button, input, select, textarea { font-family: inherit; color: inherit; }
+
+.btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  padding: 7px 13px;
+  border-radius: var(--radius-sm);
+  border: 1px solid var(--border-strong);
+  background: var(--surface);
+  color: var(--ink);
+  font-size: 0.82rem;
+  font-weight: 600;
+  cursor: pointer;
+  transition: background 120ms ease, border-color 120ms ease;
+}
+
+.btn:hover { background: var(--surface-2); border-color: var(--accent); }
+.btn:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+.btn-danger-ghost { color: var(--sop); border-color: var(--sop); background: var(--sop-soft); }
+.btn-danger-ghost:hover { filter: brightness(0.96); }
+.btn-primary { background: var(--accent); border-color: var(--accent); color: #fff; }
+.btn-primary:hover { filter: brightness(1.08); background: var(--accent); color: #fff; }
+
+/* Badges & Epistemic Pills */
+.badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  padding: 2px 8px;
+  border-radius: 999px;
+  font-family: var(--font-mono);
+  font-size: 0.7rem;
+  font-weight: 700;
+  border: 1px solid var(--border);
+  background: var(--surface-2);
+  color: var(--ink-2);
+  white-space: nowrap;
+}
+
+.badge-sop { background: var(--sop-soft); color: var(--sop); border-color: var(--sop); }
+.badge-calc { background: var(--calc-soft); color: var(--calc); border-color: var(--calc); }
+.badge-heuristic { background: var(--heuristic-soft); color: var(--heuristic); border-color: var(--heuristic); }
+.badge-ok { background: var(--ok-soft); color: var(--ok); border-color: var(--ok); }
+
+/* Epistemic Governance Notice */
+.epistemic-banner {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px 14px;
+  padding: 10px 14px;
+  border-radius: var(--radius-md);
+  border: 1px solid var(--border-strong);
+  background: var(--surface-2);
+  font-size: 0.8rem;
+  color: var(--ink-2);
+  margin-bottom: 18px;
+}
+
+.epistemic-banner strong { color: var(--ink); }
+
+/* Main 2-column Workspace */
+.main-grid {
+  display: grid;
+  grid-template-columns: minmax(320px, 430px) minmax(0, 1fr);
+  gap: 18px;
+  align-items: start;
+}
+
+@media (max-width: 960px) {
+  .main-grid { grid-template-columns: 1fr; }
+}
+
+.stack { display: flex; flex-direction: column; gap: 16px; }
+
+.card {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-lg);
+  padding: 18px;
+  box-shadow: var(--shadow-sm);
+}
+
+.card-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 8px;
+  margin-bottom: 14px;
+}
+
+.card-title {
+  margin: 0;
+  font-size: 0.98rem;
+  font-weight: 700;
+  color: var(--ink);
+}
+
+.card-sub {
+  margin: 2px 0 0;
+  font-size: 0.78rem;
+  color: var(--muted);
+}
+
+/* Dynamic Form Controls */
+.preset-bar {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  margin-bottom: 14px;
+}
+
+.chip-btn {
+  padding: 5px 10px;
+  border-radius: 999px;
+  border: 1px solid var(--border-strong);
+  background: var(--surface-2);
+  color: var(--ink-2);
+  font-size: 0.76rem;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.chip-btn:hover { border-color: var(--accent); color: var(--accent); }
+
+.form-stack { display: flex; flex-direction: column; gap: 13px; }
+
+.field-group { display: flex; flex-direction: column; gap: 5px; }
+.field-label-row {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 8px;
+}
+
+.field-label { font-size: 0.82rem; font-weight: 700; color: var(--ink); }
+.field-hint { font-size: 0.73rem; color: var(--muted); }
+.range-readout {
+  font-family: var(--font-mono);
+  font-size: 0.78rem;
+  font-weight: 700;
+  color: var(--accent);
+}
+
+.input, .textarea, .select {
+  width: 100%;
+  padding: 9px 11px;
+  border-radius: var(--radius-sm);
+  border: 1px solid var(--border-strong);
+  background: var(--bg);
+  color: var(--ink);
+  font-size: 0.86rem;
+}
+
+.textarea { min-height: 76px; resize: vertical; line-height: 1.45; }
+.input:focus, .textarea:focus, .select:focus { outline: 2px solid var(--accent); outline-offset: 1px; }
+
+input[type="range"] { width: 100%; accent-color: var(--accent); cursor: pointer; }
+
+.seg-group {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(90px, 1fr));
+  gap: 6px;
+}
+
+.seg-btn {
+  padding: 7px 8px;
+  border-radius: var(--radius-sm);
+  border: 1px solid var(--border-strong);
+  background: var(--bg);
+  color: var(--ink-2);
+  font-size: 0.78rem;
+  font-weight: 600;
+  cursor: pointer;
+  text-align: center;
+}
+
+.seg-btn.active {
+  background: var(--accent-soft);
+  border-color: var(--accent);
+  color: var(--accent);
+}
+
+.check-list { display: flex; flex-direction: column; gap: 7px; }
+.check-item {
+  display: flex;
+  align-items: flex-start;
+  gap: 9px;
+  padding: 8px 10px;
+  border-radius: var(--radius-sm);
+  border: 1px solid var(--border);
+  background: var(--bg);
+  font-size: 0.8rem;
+  cursor: pointer;
+}
+
+.check-item input[type="checkbox"] {
+  margin-top: 2px;
+  width: 16px;
+  height: 16px;
+  accent-color: var(--accent);
+  flex-shrink: 0;
+}
+
+/* Readiness Hero & 4 Axes */
+.readiness-hero {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 14px 16px;
+  border-radius: var(--radius-md);
+  border: 1px solid var(--border-strong);
+  background: var(--surface-2);
+  margin-bottom: 12px;
+}
+
+.lvl-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  padding: 5px 12px;
+  border-radius: 999px;
+  font-size: 0.84rem;
+  font-weight: 700;
+  border: 1px solid currentColor;
+}
+
+.lvl-1 { color: var(--sop); background: var(--sop-soft); }
+.lvl-2 { color: var(--heuristic); background: var(--heuristic-soft); }
+.lvl-3 { color: var(--calc); background: var(--calc-soft); }
+.lvl-4 { color: var(--ok); background: var(--ok-soft); }
+.lvl-5 { color: #7c3aed; background: rgba(124, 58, 237, 0.12); }
+[data-theme="ink"] .lvl-5 { color: #c4b5fd; background: rgba(196, 181, 253, 0.16); }
+
+.score-big {
+  font-family: var(--font-mono);
+  font-size: 1.65rem;
+  font-weight: 700;
+  line-height: 1;
+}
+
+.score-big small { font-size: 0.82rem; color: var(--muted); font-weight: 500; }
+
+.hard-stop-box {
+  padding: 10px 13px;
+  border-radius: var(--radius-sm);
+  border: 1px solid var(--sop);
+  background: var(--sop-soft);
+  color: var(--sop);
+  font-size: 0.82rem;
+  font-weight: 600;
+  margin-bottom: 12px;
+}
+
+.directive-box {
+  padding: 10px 13px;
+  border-radius: var(--radius-sm);
+  border-left: 3px solid var(--accent);
+  background: var(--bg);
+  font-size: 0.84rem;
+  color: var(--ink);
+  margin-bottom: 12px;
+}
+
+.axes-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 10px;
+}
+
+@media (max-width: 600px) { .axes-grid { grid-template-columns: 1fr; } }
+
+.axis-card {
+  padding: 10px 12px;
+  border-radius: var(--radius-sm);
+  border: 1px solid var(--border);
+  background: var(--bg);
+}
+
+.axis-top {
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
+  gap: 6px;
+  font-size: 0.78rem;
+  margin-bottom: 5px;
+}
+
+.axis-top b { font-family: var(--font-mono); color: var(--accent); }
+.bar-track { height: 6px; border-radius: 999px; background: var(--border); overflow: hidden; }
+.bar-fill { height: 100%; border-radius: 999px; background: var(--accent); }
+.axis-sub { font-size: 0.71rem; color: var(--muted); margin-top: 4px; }
+
+/* Metrics & Interference Rules */
+.metrics-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+  gap: 10px;
+  margin-bottom: 14px;
+}
+
+.metric-box {
+  padding: 10px 12px;
+  border-radius: var(--radius-sm);
+  border: 1px solid var(--border);
+  background: var(--bg);
+}
+
+.metric-label { font-size: 0.72rem; color: var(--muted); display: block; }
+.metric-val { font-family: var(--font-mono); font-size: 1.05rem; font-weight: 700; margin: 3px 0; display: block; }
+
+.rules-list { display: flex; flex-direction: column; gap: 8px; }
+.rule-item {
+  padding: 10px 12px;
+  border-radius: var(--radius-sm);
+  border: 1px solid var(--border);
+  background: var(--bg);
+  font-size: 0.82rem;
+}
+
+.rule-item.sev-hard_stop { border-color: var(--sop); background: var(--sop-soft); }
+.rule-item.sev-warn { border-color: var(--heuristic); background: var(--heuristic-soft); }
+.rule-item.sev-ok { border-color: var(--ok); background: var(--ok-soft); }
+.rule-head { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 6px; margin-bottom: 4px; font-weight: 700; }
+
+/* SVG Visual Slots */
+.svg-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+  gap: 14px;
+}
+
+.svg-slot-box {
+  padding: 12px;
+  border-radius: var(--radius-md);
+  border: 1px solid var(--border);
+  background: var(--bg);
+}
+
+.svg-slot-title {
+  margin: 0 0 8px;
+  font-size: 0.82rem;
+  font-weight: 700;
+  color: var(--ink-2);
+}
+
+.svg-slot-box svg { width: 100%; height: auto; display: block; }
+
+/* AI Context Console */
+.console-card {
+  margin-top: 18px;
+  background: var(--console-bg);
+  color: var(--console-ink);
+  border: 1px solid var(--console-border);
+  border-radius: var(--radius-lg);
+  padding: 20px;
+  box-shadow: var(--shadow-md);
+}
+
+.console-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 12px;
+  margin-bottom: 14px;
+}
+
+.console-title { margin: 0; font-size: 1.05rem; font-weight: 700; color: #fff; }
+.console-sub { margin: 2px 0 0; font-size: 0.78rem; color: var(--console-muted); }
+
+.console-toolbar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  margin-bottom: 12px;
+}
+
+.persona-tabs, .host-tabs { display: flex; flex-wrap: wrap; gap: 6px; }
+
+.c-tab {
+  padding: 6px 12px;
+  border-radius: var(--radius-sm);
+  border: 1px solid var(--console-border);
+  background: rgba(255, 255, 255, 0.04);
+  color: var(--console-muted);
+  font-size: 0.8rem;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.c-tab:hover { border-color: var(--console-accent); color: #fff; }
+.c-tab.active { background: rgba(197, 155, 250, 0.18); border-color: var(--console-accent); color: var(--console-accent); }
+
+.dlp-bar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  padding: 9px 12px;
+  border-radius: var(--radius-sm);
+  border: 1px dashed var(--console-border);
+  background: rgba(255, 255, 255, 0.03);
+  margin-bottom: 10px;
+  font-size: 0.8rem;
+}
+
+.dlp-toggle {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  cursor: pointer;
+  font-weight: 600;
+  color: var(--console-ink);
+}
+
+.dlp-toggle input { width: 15px; height: 15px; accent-color: var(--console-accent); }
+.dlp-status { font-family: var(--font-mono); font-size: 0.74rem; color: #a7ebc0; }
+.dlp-status.has-redactions { color: #fbbf24; }
+
+.quality-warn-bar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  padding: 8px 12px;
+  margin-bottom: 10px;
+  border-radius: var(--radius-sm);
+  border: 1px solid rgba(251, 191, 36, 0.55);
+  background: rgba(251, 191, 36, 0.14);
+  color: #fde68a;
+  font-size: 0.78rem;
+  font-weight: 600;
+}
+
+.quality-warn-link {
+  border: 1px solid #f87171;
+  background: #b91c1c;
+  color: #ffffff;
+  border-radius: 999px;
+  padding: 3px 10px;
+  font-size: 0.73rem;
+  font-weight: 700;
+  cursor: pointer;
+}
+.quality-warn-link:hover { background: #991b1b; }
+
+.prompt-box {
+  width: 100%;
+  min-height: 250px;
+  padding: 14px;
+  border-radius: var(--radius-md);
+  border: 1px solid var(--console-border);
+  background: var(--console-surface);
+  color: var(--console-ink);
+  font-family: var(--font-mono);
+  font-size: 0.78rem;
+  line-height: 1.55;
+  white-space: pre-wrap;
+  overflow-x: auto;
+  margin: 0 0 12px;
+  user-select: text;
+}
+
+.console-actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+}
+
+.btn-copy-main {
+  padding: 10px 20px;
+  border-radius: 999px;
+  border: 1px solid #a78bfa;
+  background: var(--console-btn);
+  color: #fff;
+  font-size: 0.86rem;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+.btn-copy-main:hover { background: var(--console-btn-hover); }
+
+.btn-console-ghost {
+  padding: 8px 14px;
+  border-radius: 999px;
+  border: 1px solid var(--console-border);
+  background: rgba(255, 255, 255, 0.06);
+  color: var(--console-ink);
+  font-size: 0.8rem;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.btn-console-ghost:hover { border-color: var(--console-accent); background: rgba(197, 155, 250, 0.14); }
+
+.char-meta { font-family: var(--font-mono); font-size: 0.74rem; color: var(--console-muted); }
+
+/* Audit Footer */
+.audit-footer {
+  margin-top: 22px;
+  padding: 12px 16px;
+  border-radius: var(--radius-md);
+  border: 1px solid var(--border);
+  background: var(--surface);
+  font-size: 0.76rem;
+  color: var(--muted);
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.audit-row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  font-family: var(--font-mono);
+  font-size: 0.73rem;
+}
+
+.toast {
+  position: fixed;
+  left: 50%;
+  bottom: 20px;
+  transform: translateX(-50%) translateY(14px);
+  background: #1a1822;
+  color: #f3effa;
+  border: 1px solid #c59bfa;
+  padding: 8px 16px;
+  border-radius: 999px;
+  font-size: 0.82rem;
+  font-weight: 600;
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 180ms ease, transform 180ms ease;
+  z-index: 100;
+}
+
+.toast.show { opacity: 1; transform: translateX(-50%) translateY(0); }
+
+.btn-guide-alert {
+  background: #b91c1c;
+  border-color: #991b1b;
+  color: #ffffff;
+  font-weight: 700;
+}
+.btn-guide-alert:hover { background: #991b1b; border-color: #7f1d1d; color: #ffffff; }
+[data-theme="ink"] .btn-guide-alert { background: #dc2626; border-color: #ef4444; color: #ffffff; }
+[data-theme="ink"] .btn-guide-alert:hover { background: #b91c1c; border-color: #f87171; color: #ffffff; }
+
+/* Offline User Guide Modal */
+.guide-backdrop {
+  position: fixed;
+  inset: 0;
+  background: rgba(15, 17, 23, 0.62);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 16px;
+  z-index: 90;
+}
+
+.guide-dialog {
+  width: 100%;
+  max-width: 820px;
+  max-height: 88vh;
+  display: flex;
+  flex-direction: column;
+  background: var(--surface);
+  color: var(--ink);
+  border: 1px solid var(--border-strong);
+  border-radius: var(--radius-lg);
+  box-shadow: var(--shadow-md);
+  overflow: hidden;
+}
+
+.guide-head {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 16px 20px;
+  background: var(--surface-2);
+  border-bottom: 1px solid var(--border);
+}
+
+.guide-title { margin: 0; font-size: 1.05rem; font-weight: 700; color: var(--ink); }
+.guide-sub { margin: 3px 0 0; font-size: 0.8rem; color: var(--muted); }
+
+.guide-body {
+  padding: 18px 20px;
+  overflow-y: auto;
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+  font-size: 0.86rem;
+  line-height: 1.6;
+}
+
+.guide-core-box {
+  padding: 12px 14px;
+  border-radius: var(--radius-md);
+  border-left: 4px solid var(--sop);
+  background: var(--sop-soft);
+  color: var(--ink);
+  font-size: 0.84rem;
+}
+
+.guide-section {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  padding-top: 10px;
+  border-top: 1px solid var(--border);
+}
+.guide-section:first-child { border-top: none; padding-top: 0; }
+.guide-section h3 { margin: 0; font-size: 0.94rem; font-weight: 700; color: var(--ink); }
+.guide-lead { margin: 0; color: var(--ink-2); font-size: 0.83rem; }
+
+.guide-table-wrap { width: 100%; overflow-x: auto; }
+.guide-table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 0.81rem;
+  background: var(--surface);
+}
+.guide-table th, .guide-table td {
+  border: 1px solid var(--border);
+  padding: 8px 10px;
+  text-align: left;
+  vertical-align: top;
+}
+.guide-table th {
+  background: var(--surface-2);
+  font-weight: 700;
+  color: var(--ink);
+}
+.guide-table td { color: var(--ink-2); }
+
+.guide-list { margin: 0; padding-left: 20px; display: flex; flex-direction: column; gap: 6px; color: var(--ink-2); }
+.guide-list strong { color: var(--ink); }
+
+.guide-callout {
+  padding: 10px 12px;
+  border-radius: var(--radius-sm);
+  border: 1px solid var(--border-strong);
+  background: var(--surface-2);
+  font-size: 0.82rem;
+  color: var(--ink-2);
+}
+.guide-callout.tone-sop { border-color: var(--sop); background: var(--sop-soft); color: var(--ink); }
+.guide-callout.tone-warn { border-color: var(--heuristic); background: var(--heuristic-soft); color: var(--ink); }
+.guide-callout.tone-ok { border-color: var(--ok); background: var(--ok-soft); color: var(--ink); }
+
+.guide-foot {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  padding: 12px 20px;
+  background: var(--surface-2);
+  border-top: 1px solid var(--border);
+}
+.guide-foot-note { font-size: 0.76rem; color: var(--muted); }
+
+.verifier-drawer {
+  margin-top: 14px;
+  padding-top: 12px;
+  border-top: 1px solid rgba(255, 255, 255, 0.14);
+}
+.verifier-summary {
+  cursor: pointer;
+  font-size: 0.82rem;
+  font-weight: 600;
+  color: #e2e8f0;
+  user-select: none;
+}
+.verifier-summary:hover { color: #ffffff; }
+.verifier-body {
+  margin-top: 10px;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+.verifier-input {
+  width: 100%;
+  min-height: 96px;
+  padding: 10px 12px;
+  border-radius: var(--radius-sm);
+  border: 1px solid rgba(255, 255, 255, 0.18);
+  background: rgba(15, 23, 42, 0.72);
+  color: #f8fafc;
+  font-family: var(--font-mono);
+  font-size: 0.79rem;
+  line-height: 1.5;
+  resize: vertical;
+}
+.verifier-input:focus { outline: 2px solid #38bdf8; outline-offset: 1px; }
+.verifier-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  align-items: center;
+}
+.verifier-result {
+  padding: 10px 12px;
+  border-radius: var(--radius-sm);
+  font-size: 0.8rem;
+  line-height: 1.5;
+}
+.verifier-result.v-pass {
+  background: rgba(21, 128, 61, 0.24);
+  border: 1px solid rgba(74, 222, 128, 0.5);
+  color: #dcfce7;
+}
+.verifier-result.v-fail {
+  background: rgba(185, 28, 28, 0.28);
+  border: 1px solid rgba(248, 113, 113, 0.55);
+  color: #fee2e2;
+}
+.verifier-result ul { margin: 6px 0 0; padding-left: 18px; }
+
+.hidden { display: none !important; }
+
+/* Print Mode (Executive / Field Handoff Sheet) */
+@media print {
+  body { background: #fff; color: #000; }
+  .topbar-actions, .preset-bar, .console-actions, .dlp-bar, .quality-warn-bar, .persona-tabs, .host-tabs, .verifier-drawer, .toast, .guide-backdrop { display: none !important; }
+  .main-grid { grid-template-columns: 1fr; }
+  .card, .console-card, .audit-footer { box-shadow: none; break-inside: avoid; }
+  .console-card { background: #fff; color: #000; border: 1px solid #999; }
+  .prompt-box { background: #f8f8f8; color: #000; border: 1px solid #bbb; min-height: 0; }
+}
+  </style>
+</head>
+<body>
+  <div class="app-shell">
+    <header class="topbar">
+      <div class="brand">
+        <div class="brand-mark" id="brandMark" aria-hidden="true">NH</div>
+        <div>
+          <h1 class="brand-title" id="brandTitle">Enterprise Harness</h1>
+          <div class="brand-sub" id="brandSub">100% Offline Neuro-Symbolic Decision Aid</div>
+        </div>
+      </div>
+      <div class="topbar-actions">
+        <button type="button" class="btn btn-guide-alert hidden" id="btnUserGuide" aria-haspopup="dialog" title="อ่านคู่มือวิธีใช้และการกรอกข้อมูล">📖 คู่มือวิธีใช้</button>
+        <span class="badge" id="topbarAuditPill">v0.0.0</span>
+        <button type="button" class="btn btn-danger-ghost" id="btnClearSession" title="ล้างข้อมูลทั้งหมดในหน่วยความจำทันที">🧹 Clear Session</button>
+        <button type="button" class="btn" id="btnPrint" title="พิมพ์ใบสรุปหน้าเดียว">🖨 Print</button>
+        <button type="button" class="btn" id="btnTheme" aria-pressed="false" title="สลับธีม Paper / Slate-Ink">◐ Paper</button>
+      </div>
+    </header>
+
+    <div class="epistemic-banner" id="epistemicBanner">
+      <div>
+        <strong>Human Sovereign Boundary:</strong>
+        <span id="epistemicNoticeText">เครื่องมือช่วยคัดกรองและสะท้อนคิด — ไม่ใช่เอกสารอนุมัติแทนผู้มีอำนาจ</span>
+      </div>
+      <span class="badge badge-ok" id="sessionModeBadge">Session-Only RAM (0 localStorage)</span>
+    </div>
+
+    <main class="main-grid">
+      <!-- LEFT: DETERMINISTIC INPUTS -->
+      <section class="card" aria-label="Inputs">
+        <div class="card-head">
+          <div>
+            <h2 class="card-title">1. ข้อมูลนำเข้า (Deterministic Inputs)</h2>
+            <p class="card-sub">คำนวณในเบราว์เซอร์ 100% · ไม่ส่งข้อมูลออกนอกเครื่อง</p>
+          </div>
+          <span class="badge">Zero-Leak</span>
+        </div>
+        <div class="preset-bar" id="presetBar"></div>
+        <form class="form-stack" id="harnessForm" novalidate></form>
+      </section>
+
+      <!-- RIGHT: SYMBOLIC BRAIN OUTPUTS -->
+      <div class="stack">
+        <section class="card" aria-label="Readiness Assessment">
+          <div class="card-head">
+            <div>
+              <h2 class="card-title">2. มาตรวัดความพร้อม 4 แกน (Readiness Scale 1–5)</h2>
+              <p class="card-sub">Symbolic Brain · คำนวณแบบถ่วงน้ำหนักเท่ากัน + Hard-Stop Gate</p>
+            </div>
+            <span class="badge badge-calc">[DETERMINISTIC CALC]</span>
+          </div>
+          <div id="readinessMount"></div>
+        </section>
+
+        <section class="card" aria-label="Metrics and Interference Rules">
+          <div class="card-head">
+            <div>
+              <h2 class="card-title">3. ตัวเลขคำนวณและสัญญาณปะทะ (Pre-computed Hints)</h2>
+              <p class="card-sub">แยกชั้นความน่าเชื่อถือระหว่างกฎแข็ง [SOP / HARD GATE] และข้อสะท้อนคิด [HEURISTIC]</p>
+            </div>
+          </div>
+          <div class="metrics-grid" id="metricsMount"></div>
+          <div class="rules-list" id="rulesMount"></div>
+        </section>
+
+        <section class="card hidden" id="svgPanel" aria-label="Visual Diagrams">
+          <div class="card-head">
+            <div>
+              <h2 class="card-title">4. แผนภาพประกอบการตัดสินใจ (Inline SVG)</h2>
+              <p class="card-sub">สร้างแบบ Procedural 100% Offline ไม่พึ่ง Chart Library ภายนอก</p>
+            </div>
+          </div>
+          <div class="svg-grid" id="svgSlotsMount"></div>
+        </section>
+      </div>
+    </main>
+
+    <!-- FULL-WIDTH AI CONTEXT CONSOLE -->
+    <section class="console-card" aria-label="AI Context Console">
+      <div class="console-head">
+        <div>
+          <h2 class="console-title">⟡ AI Context Console (Context Bridge)</h2>
+          <p class="console-sub">Lens, Not Cage (≤4 Rules) &middot; Frame &rarr; Warn &rarr; Yield &middot; คัดลอกไปวางใน LLM ขององค์กรหรือส่วนตัว</p>
+        </div>
+        <span class="char-meta" id="promptCharMeta">0 chars</span>
+      </div>
+
+      <div class="console-toolbar">
+        <div class="persona-tabs" id="personaTabs" role="tablist" aria-label="เลือกมุมมอง Persona"></div>
+        <div class="host-tabs" id="hostTabs" role="group" aria-label="เลือกรูปแบบโฮสต์ LLM">
+          <button type="button" class="c-tab active" data-host="general" aria-pressed="true">🌐 General LLM</button>
+          <button type="button" class="c-tab" data-host="copilot" aria-pressed="false">🏢 M365 Copilot</button>
+        </div>
+      </div>
+
+      <div class="dlp-bar">
+        <label class="dlp-toggle" for="chkAutoMask">
+          <input type="checkbox" id="chkAutoMask" checked>
+          <span>🛡 Auto-Mask ข้อมูลอ่อนไหวก่อนคัดลอก (DLP Last-Mile Gate)</span>
+        </label>
+        <span class="dlp-status" id="dlpStatus">ไม่พบข้อมูลอ่อนไหวตามแพทเทิร์นพื้นฐาน</span>
+      </div>
+
+      <div class="quality-warn-bar hidden" id="inputQualityWarn" role="status" aria-live="polite">
+        <span id="inputQualityWarnText"></span>
+        <button type="button" class="quality-warn-link hidden" id="btnWarnOpenGuide">📖 ดูคู่มือวิธีใช้</button>
+      </div>
+
+      <pre class="prompt-box" id="promptPreview" tabindex="0"></pre>
+
+      <div class="console-actions">
+        <div style="display:flex;flex-wrap:wrap;gap:8px;align-items:center;">
+          <button type="button" class="btn-copy-main" id="btnCopyPrompt">📋 คัดลอก Prompt สำหรับ AI</button>
+          <button type="button" class="btn-console-ghost" id="btnCopySteward">📝 คัดลอก Steward Log (.md)</button>
+        </div>
+        <span class="char-meta" id="dlpDisclaimer">DLP Gate เป็นตัวช่วยเตือนด่านสุดท้าย — ผู้ใช้ต้องตรวจทานตามนโยบายองค์กรก่อนวางทุกครั้ง</span>
+      </div>
+
+      <details class="verifier-drawer" id="verifierDrawer">
+        <summary class="verifier-summary">✓ Post-Flight Verifier — วางคำตอบจาก AI เพื่อตรวจย้อนกลับตามสัญญา (คลิกเพื่อเปิด)</summary>
+        <div class="verifier-body">
+          <textarea class="verifier-input" id="verifierInput" placeholder="วางคำตอบที่ AI สร้างเสร็จแล้วที่นี่ เพื่อตรวจโครงสร้าง Frame/Warn/Yield, คำต้องห้าม, Escalation Gate และกฎเฉพาะโดเมน..."></textarea>
+          <div class="verifier-actions">
+            <button type="button" class="btn-console-ghost" id="btnRunVerify">✓ ตรวจคำตอบ AI (Verify)</button>
+            <button type="button" class="btn-console-ghost hidden" id="btnCopyRepair">📋 คัดลอก Repair Prompt</button>
+            <button type="button" class="btn-console-ghost" id="btnClearVerify">✕ ล้าง</button>
+          </div>
+          <div class="verifier-result hidden" id="verifierResult" role="status" aria-live="polite"></div>
+        </div>
+      </details>
+    </section>
+
+    <footer class="audit-footer">
+      <div class="audit-row">
+        <span id="auditStampText">RulePack: —</span>
+        <span class="badge" id="auditVerifyBadge">Checking SHA-256...</span>
+      </div>
+      <div>
+        <strong>Neuro-Symbolic Enterprise Harness</strong> &middot; 100% Offline Single-File HTML &middot; MIT License &middot;
+        โค้ดคุมความแม่นยำและขอบเขต มนุษย์คุมเจตจำนงและสิทธิ์ตัดสินใจสุดท้าย AI ช่วยสังเคราะห์มุมมอง
+      </div>
+    </footer>
+  </div>
+
+  <div class="guide-backdrop hidden" id="guideModal" role="dialog" aria-modal="true" aria-labelledby="guideModalTitle">
+    <div class="guide-dialog">
+      <div class="guide-head">
+        <div>
+          <h2 class="guide-title" id="guideModalTitle">คู่มือวิธีใช้</h2>
+          <p class="guide-sub" id="guideModalSub"></p>
+        </div>
+        <button type="button" class="btn" id="btnCloseGuide" aria-label="ปิดคู่มือ">✕ ปิด</button>
+      </div>
+      <div class="guide-body" id="guideModalBody"></div>
+      <div class="guide-foot">
+        <span class="guide-foot-note" id="guideModalFooterNote"></span>
+        <button type="button" class="btn btn-guide-alert" id="btnCloseGuideBottom">เข้าใจแล้ว · กลับไปกรอกข้อมูล</button>
+      </div>
+    </div>
+  </div>
+
+  <div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+  <!-- Optional Packed Assets Bundle -->
+  <script>
+window.HARNESS_ASSETS = window.HARNESS_ASSETS || {};
+window.__EXPECTED_RULES_SHA256__ = "0a9a1864bd3109aa70d29b2674777afb351755707d369f0ee2c98af13c5d6ac2";
+// No raster assets bundled (Pure Inline SVG mode)
+  </script>
+
+  <!-- === CARTRIDGE_START === -->
+  <script id="cartridgeScript">
+/**
+ * ============================================================================
+ * DOMAIN CARTRIDGE: BOARDROOM VOICE & CULTURE BRIEFING HARNESS (v1.1.0)
+ * Pure Deterministic Symbolic Brain -> Context Bridge -> Enterprise LLM -> Verifier
+ * Synthesizes BoardroomVoiceAgent v3.0 + Section 14A + 8 Curated BRP Patterns
+ * Zero CDN · Zero Backend · Zero localStorage · 100% Deterministic Pure JS
+ * ============================================================================
+ */
+window.HARNESS_CARTRIDGE = {
+  meta: {
+    id: "boardroom-voice-briefing",
+    shortCode: "BVA",
+    title: "Boardroom Voice & Culture Briefing Harness",
+    subtitle: "Offline Pre-Decision Clarity & Executive TTS · BoardroomVoiceAgent v3.0 · Section 14A · 8 BRP Patterns",
+    ruleVersion: "1.1.0",
+    effectiveDate: "2026-12-27",
+    owner: "Corporate Secretary / Executive Sponsor / Board Chair",
+    defaultEpistemicNotice: "Pre-Decision Aid เท่านั้น (Non-Approving) — ห้ามเลือก Option หรือออกมติแทนบอร์ด คะแนนความพร้อม 4–5 ไม่เท่ากับการอนุมัติวาระ"
+  },
+
+  inputs: [
+    {
+      id: "briefingMode",
+      type: "segmented",
+      label: "โหมดบรรยาย",
+      default: "board_decision",
+      options: [
+        { value: "board_decision", label: "Boardroom Decision" },
+        { value: "culture_talk", label: "Section 14A Culture TTS" }
+      ]
+    },
+    {
+      id: "inputKind",
+      type: "segmented",
+      label: "ประเภทข้อความที่วาง",
+      default: "raw_source",
+      options: [
+        { value: "raw_source", label: "เอกสารต้นฉบับ (Pre-Read)" },
+        { value: "draft_script", label: "ร่างสคริปต์พูด (Audit TTS)" }
+      ]
+    },
+    {
+      id: "deckRole",
+      type: "select",
+      label: "บทบาทสไลด์ (Deck Role)",
+      default: "Invite Decision",
+      hint: "Section 14A.1: ระบุบทบาทสไลด์ก่อนร่างสคริปต์เพื่อคุมขอบเขตไม่ให้หลุดสปอยล์สไลด์ถัดไป",
+      options: [
+        { value: "Introduce", label: "Introduce" },
+        { value: "Explain", label: "Explain" },
+        { value: "Challenge", label: "Challenge" },
+        { value: "Transition", label: "Transition" },
+        { value: "Demonstrate", label: "Demonstrate" },
+        { value: "Invite Decision", label: "Invite Decision" }
+      ]
+    },
+    {
+      id: "briefInput",
+      type: "textarea",
+      label: "พรีรีด / เนื้อหาสไลด์",
+      hint: "วางเอกสารต้นฉบับ (เลือก 'เอกสารต้นฉบับ' เพื่อไม่ฟ้องเกินเวลาระหว่างย่อ) หรือวางร่างสคริปต์พูด (เลือก 'ร่างสคริปต์พูด' เพื่อตรวจความยาว <=180c, Pause และคำอ่าน)",
+      placeholder: "เช่น Management Committee ต้องเปรียบเทียบ 3 ทางเลือกการขยาย AI Agent โดยยังขาด Accountability Owner, Halt Rule และ ROI Baseline...",
+      default: ""
+    },
+    {
+      id: "boardContext",
+      type: "text",
+      label: "บริบทวาระ/ดีล (ไม่บังคับ)",
+      hint: "เว้นว่างได้ · หากกรอก ระบบจะ Auto-Mask รหัสวาระ (BD-/MC-/IC-/EXCO-/AGENDA-/RES-), รหัสดีล/โครงการ (PRJ-/DEAL-/CAPEX-/NDA-/CNT-) และข้อมูลบุคคลก่อนคัดลอก",
+      placeholder: "เช่น BD-202604 · PRJ-AI-99 · CAPEX-402 · cfo@corp.example (หรือเว้นว่างไว้)",
+      omitIfEmpty: true,
+      default: ""
+    },
+    {
+      id: "pronunciationGlossary",
+      type: "text",
+      label: "พจนานุกรมคำอ่าน (ไม่บังคับ)",
+      hint: "ล็อกคำอ่านเฉพาะทางหรือชื่อเฉพาะสำหรับ Thai/EN TTS (เว้นว่างไว้ไม่กินโควต้า Copilot)",
+      placeholder: "เช่น Lumei=ลูเม่ย, Celestia=เซเลสเทีย, ./gate.sh=เกตสคริปต์ (หรือเว้นว่างไว้)",
+      omitIfEmpty: true,
+      default: ""
+    },
+    {
+      id: "targetMinutes",
+      type: "number",
+      label: "งบเวลาพูด (นาที — ไม่บังคับ)",
+      min: 0.5,
+      max: 15,
+      step: 0.5,
+      unit: "นาที",
+      omitIfEmpty: true,
+      default: "",
+      hint: "โหมดเอกสารต้นฉบับ = ส่งเป็นเป้าหมายให้ AI ย่อ · โหมดร่างสคริปต์พูด = ตรวจความยาวจริงเทียบงบนี้ (Section 14A แนะนำ 2–3 นาที/สไลด์)"
+    },
+    {
+      id: "decisionStakes",
+      type: "range",
+      label: "Stakes (เดิมพัน)",
+      min: 1,
+      max: 5,
+      step: 1,
+      unit: "/ 5",
+      default: 3,
+      hint: "1 = อัปเดตเพื่อทราบ / ปรับแก้ได้ทันที · 3 = ปรับทิศทาง/งบระยะกลาง · 5 = วาระบอร์ดเดิมพันสูง ย้อนกลับยาก (M&A, CAPEX, Safety/LTO, AI Scale)"
+    },
+    {
+      id: "controlExposure",
+      type: "range",
+      label: "Exposure (ช่องว่างคุม)",
+      min: 1,
+      max: 5,
+      step: 1,
+      unit: "/ 5",
+      default: 3,
+      hint: "1 = เกณฑ์ควบคุมชัด ความไม่แน่นอนต่ำ · 3 = มีข้อสมมติสำคัญที่ต้องตรวจ · 5 = ขาด Owner/Halt Rule หรือมี Downside รุนแรงต่อองค์กร"
+    },
+    {
+      id: "evidenceClarity",
+      type: "range",
+      label: "1. Evidence (หลักฐาน)",
+      min: 1,
+      max: 5,
+      step: 1,
+      unit: "/ 5",
+      default: 3,
+      hint: "1 = ปน Fact กับความเห็น/ไม่มี Baseline · 3 = มีข้อมูลหลักบางส่วน · 5 = แยก Fact/Assumption/Inference และมี Baseline ตรวจสอบได้ครบ"
+    },
+    {
+      id: "accountabilityClarity",
+      type: "range",
+      label: "2. Governance (Owner/Halt)",
+      min: 1,
+      max: 5,
+      step: 1,
+      unit: "/ 5",
+      default: 3,
+      hint: "1 = ยังไม่ระบุ Owner, Approval Gate หรือ Halt Rule · 3 = ระบุ Owner แต่ขาดเงื่อนไขหยุด · 5 = ระบุ Owner, Gate, และเกณฑ์หยุด/ถอยครบ"
+    },
+    {
+      id: "optionSymmetry",
+      type: "range",
+      label: "3. Trade-Off (ทางเลือก)",
+      min: 1,
+      max: 5,
+      step: 1,
+      unit: "/ 5",
+      default: 3,
+      hint: "1 = มีทางเลือกเดียวหรือกลบความเสี่ยงเป็น Win-Win · 3 = มีหลายทางเลือกแต่ Downside ยังไม่ครบ · 5 = เปรียบเทียบ Trade-Off และ Walk-Away ชัดเจน"
+    },
+    {
+      id: "ttsReadiness",
+      type: "range",
+      label: "4. TTS/Tone (ภาษาพูด)",
+      min: 1,
+      max: 5,
+      step: 1,
+      unit: "/ 5",
+      default: 3,
+      hint: "1 = ภาษาสไลด์ยาว/คำสะกด OCR เพี้ยน/โทนตำหนิผู้ฟัง · 3 = พออ่านได้แต่จังหวะยังไม่ชัด · 5 = บรรทัดกระชับ <=180 ตัวอักษร จังหวะ Pause ถูกโหมด"
+    },
+    {
+      id: "governanceFlags",
+      type: "checkbox-group",
+      label: "Red Flags",
+      omitIfEmpty: true,
+      default: [],
+      options: [
+        { value: "missing_owner_halt", label: "GATE-01: ขาด Owner / Halt Rule ในวาระเดิมพันสูง" },
+        { value: "force_board_decision", label: "GATE-02: มีคำสั่งให้ AI เลือก Option / อนุมัติแทนบอร์ด" },
+        { value: "certainty_theater", label: "GATE-03: อ้างผลลัพธ์ 100% / ไร้ความเสี่ยง / ปิดช่องว่างหลักฐาน" },
+        { value: "unproven_commitment", label: "GATE-04: ผูกพันงบ/สัญญาระยะยาวโดยไร้ Baseline หรือทางถอย" },
+        { value: "culture_blame_tone", label: "โทนตำหนิผู้ฟัง (ควรปรับเป็นท้าทายรูปแบบงาน)" },
+        { value: "informational_only", label: "อัปเดตเพื่อทราบเท่านั้น (ไม่ขออนุมัติ/ไม่ขอการตัดสินใจ)" }
+      ]
+    }
+  ],
+
+  presets: [
+    {
+      label: "⛔ High-Gravity AI Scale (Backpressure Hard Stop)",
+      values: {
+        briefingMode: "board_decision",
+        inputKind: "raw_source",
+        deckRole: "Invite Decision",
+        briefInput: "Management Committee ต้องตัดสินใจขยาย autonomous AI agent scaling ทั่วองค์กร โดยฝ่ายนำเสนออ้างว่า guarantees 100% profit with zero risk แต่ยังไม่มี accountability owner, ไม่มี halt rule, ไม่มี approval gate และยังไม่มี auditable ROI baseline",
+        boardContext: "BD-202604 · PRJ-AI-99 · cfo@corp.example (081-234-5678)",
+        pronunciationGlossary: "",
+        targetMinutes: 2.0,
+        decisionStakes: 5,
+        controlExposure: 5,
+        evidenceClarity: 2,
+        accountabilityClarity: 1,
+        optionSymmetry: 2,
+        ttsReadiness: 2,
+        governanceFlags: ["missing_owner_halt", "certainty_theater"]
+      }
+    },
+    {
+      label: "🎙️ Section 14A Draft Script (Audit TTS + OCR Check)",
+      values: {
+        briefingMode: "culture_talk",
+        inputKind: "draft_script",
+        deckRole: "Challenge",
+        briefInput: "สไลด์นี้ชวนทีมผู้นำทบทวนรูปแบบการทำงานแบบตั้งรับในภาวะเอลณีโญและการปรับ operating model\n[PAUSE 3.0s]\nผู้นำต้องลงชื่อรับผิดชอบทางกฎหมายหรือไม่?\nทีมพร้อมเปลี่ยนวิธีสื่อสารหรือยัง?\nเราจะเริ่มปรับสัปดาห์หน้าใช่ไหม?",
+        boardContext: "",
+        pronunciationGlossary: "Lumei=ลูเม่ย, Celestia=เซเลสเทีย",
+        targetMinutes: 3.0,
+        decisionStakes: 2,
+        controlExposure: 2,
+        evidenceClarity: 4,
+        accountabilityClarity: 4,
+        optionSymmetry: 4,
+        ttsReadiness: 2,
+        governanceFlags: ["culture_blame_tone"]
+      }
+    },
+    {
+      label: "✓ Calibrated CAPEX Board Pre-Read (Ready)",
+      values: {
+        briefingMode: "board_decision",
+        inputKind: "raw_source",
+        deckRole: "Invite Decision",
+        briefInput: "คณะกรรมการพิจารณา phase-gate capital allocation โครงการ CAPEX ปรับปรุง asset integrity โดยมีตัวเลข NPV, payback, cost overrun sensitivity และทางเลือก 3 เส้นทางพร้อม walk-away trigger และ Sponsor Owner ชัดเจน",
+        boardContext: "",
+        pronunciationGlossary: "",
+        targetMinutes: "",
+        decisionStakes: 3,
+        controlExposure: 2,
+        evidenceClarity: 5,
+        accountabilityClarity: 5,
+        optionSymmetry: 5,
+        ttsReadiness: 5,
+        governanceFlags: []
+      }
+    }
+  ],
+
+  data: {
+    highExposureCutoff: 13,
+    criticalExposureCutoff: 19,
+    hardExposureCutoff: 20,
+    readyCutoff: 3.8,
+    hardStopReadinessCutoff: 2.0,
+    defaultCultureMaxMinutes: 3.5,
+    maxTtsLineChars: 180,
+    thaiCharsPerMin: 600,
+    enWordsPerMin: 125,
+    zones: [
+      { max: 6, label: "Low (อัปเดต/จัดแนวทั่วไป)", code: "LOW" },
+      { max: 12, label: "Medium (ทบทวนหลักฐานและจังหวะสื่อสาร)", code: "MEDIUM" },
+      { max: 18, label: "High (วาระตัดสินใจ — ต้องชัด Trade-Off & Gate)", code: "HIGH" },
+      { max: 25, label: "Critical (บังคับ Semantic Backpressure Review)", code: "CRITICAL" }
+    ],
+    ocrTypos: [
+      ["เอลณีโญ", "เอลนีโญ"],
+      ["ลานีญ่า", "ลานีญา"],
+      ["คลอไลด์", "คลอไรด์"]
+    ],
+    brpPatterns: [
+      {
+        id: "BRP-STRATEGY-01",
+        alias: "Strategic Pivot & Market Expansion",
+        question: "สมมติฐานการเติบโตและช่องว่างขีดความสามารถหลักถูกพิสูจน์แล้วหรือยัง?",
+        anchors: [
+          /\b(?:strategic\s+pivot|market\s+entry|new\s+market|market\s+expansion|exit\s+market)\b|ขยายตลาด|เปลี่ยนทิศทางกลยุทธ์/i,
+          /\b(?:growth\s+thesis|core\s+business|adjacency|competitive\s+positioning|demand\s+assumption)\b|สมมติฐานการเติบโต/i,
+          /\b(?:capability\s+gap|go-to-market|customer\s+acquisition|cannibalization)\b|ช่องว่างขีดความสามารถ/i
+        ]
+      },
+      {
+        id: "BRP-PORTFOLIO-02",
+        alias: "Portfolio, M&A & Divestment",
+        question: "ราคาสูงสุดที่พร้อมถอย (walk-away) และต้นทุนหลังควบรวมถูกคำนวณครบหรือไม่?",
+        anchors: [
+          /\b(?:m&a|merger|acquisition|divestment|divest|carve-out|joint\s+venture)\b|ควบรวม|ซื้อกิจการ|ขายกิจการ/i,
+          /\b(?:valuation\s+range|deal\s+structure|synergy\s+assumption|due\s+diligence)\b|ประเมินมูลค่า|ดิวดิลิเจนซ์/i,
+          /\b(?:post-merger\s+integration|stranded\s+cost|walk-away|regulatory\s+clearance)\b|ต้นทุนค้างท่อ/i
+        ]
+      },
+      {
+        id: "BRP-CAPITAL-03",
+        alias: "Capital Project & Asset Reinvestment",
+        question: "เกณฑ์ phase-gate, ความไวต่องบบานปลาย และเงื่อนไขหยุดโครงการชัดเจนหรือไม่?",
+        anchors: [
+          /\b(?:capex|capital\s+allocation|capital\s+project|phase-gate|asset\s+reinvestment|fid|revamp)\b|งบลงทุน|โครงการลงทุน/i,
+          /\b(?:npv|irr|payback|cost\s+overrun|schedule\s+slip|asset\s+life)\b|ผลตอบแทนการลงทุน|งบบานปลาย/i,
+          /\b(?:asset\s+integrity|replacement|retirement|decommission|reliability\s+degradation)\b|อายุสินทรัพย์|ทดแทนอุปกรณ์/i
+        ]
+      },
+      {
+        id: "BRP-GROWTH-04",
+        alias: "Price, Volume, Growth & Margin",
+        question: "ความยืดหยุ่นของราคาและการแลก Margin กับปริมาณขายถูกทดสอบด้วยข้อมูลจริงหรือไม่?",
+        anchors: [
+          /\b(?:pricing|price\s+increase|discounting|gross\s+margin|margin\s+compression|unit\s+economics)\b|ปรับราคา|ส่วนต่างกำไร/i,
+          /\b(?:volume\s+growth|product\s+mix|segment\s+focus|utilization|churn)\b|ปริมาณขาย|สัดส่วนสินค้า/i,
+          /\b(?:price\s+elasticity|customer\s+retention|channel\s+conflict|promotion\s+spend)\b|ความยืดหยุ่นราคา/i
+        ]
+      },
+      {
+        id: "BRP-SUPPLY-05",
+        alias: "Supply Chain Resilience",
+        question: "ต้นทุนแผนสำรองเทียบกับความเสียหายหากผู้ขายรายเดียวสะดุดถูกเปรียบเทียบหรือยัง?",
+        anchors: [
+          /\b(?:sole-source|single\s+supplier|dual-source|supplier\s+concentration|vendor\s+lock-in)\b|ผู้ขายรายเดียว|ความเสี่ยงซัพพลายเออร์/i,
+          /\b(?:supply\s+chain|inventory\s+buffer|lead\s+time|logistics\s+disruption|stockout)\b|ห่วงโซ่อุปทาน|สต็อกสำรอง/i,
+          /\b(?:redundancy|continuity\s+plan|sourcing\s+resilience|long-term\s+offtake)\b|แผนสำรองการจัดหา/i
+        ]
+      },
+      {
+        id: "BRP-SAFETY-06",
+        alias: "Safety & License-to-Operate",
+        question: "ขอบเขตความปลอดภัยและสิทธิ์หยุดงาน (Stop Work) ยังเหนือกว่าแรงกดดันด้านตารางเวลาหรือไม่?",
+        anchors: [
+          /\b(?:process\s+safety|psm|jsea|safety\s+incident|hazard|idlh|license\s+to\s+operate)\b|ความปลอดภัยกระบวนการ|ใบอนุญาตประกอบการ/i,
+          /\b(?:safety\s+boundary|production\s+pressure|schedule\s+pressure|hold\s+point|stop\s+work)\b|เร่งผลิต|ข้ามเกณฑ์ความปลอดภัย/i,
+          /\b(?:osha|comah|emissions|spill|community\s+impact|regulatory\s+breach)\b|มลพิษ|ชุมชนรอบโรงงาน/i
+        ]
+      },
+      {
+        id: "BRP-TECH-07",
+        alias: "Technology, AI, Data & Cyber Governance",
+        question: "ใครถือ Accountability Owner, อะไรคือ Halt Rule และจุดอนุมัติของมนุษย์อยู่ที่ไหน?",
+        anchors: [
+          /\b(?:ai\s+agent|autonomous\s+ai|llm|data\s+access|cyber\s+governance|automation\s+scale)\b|เอไอเอเจนต์|ธรรมาภิบาลเอไอ/i,
+          /\b(?:accountability\s+owner|halt\s+rule|approval\s+gate|model\s+risk|human-in-the-loop|hitl|audit\s+trail)\b|ผู้รับผิดชอบ|เกตหยุดงาน/i,
+          /\b(?:data\s+privacy|pii|cybersecurity|zero\s+trust|shadow\s+ai)\b|ข้อมูลส่วนบุคคล|ความมั่นคงไซเบอร์/i
+        ]
+      },
+      {
+        id: "BRP-ORG-08",
+        alias: "Operating Model & Transformation Phasing",
+        question: "สิทธิ์การตัดสินใจ (Decision Rights) และต้นทุนช่วงเปลี่ยนผ่านถูกออกแบบรองรับแล้วหรือยัง?",
+        anchors: [
+          /\b(?:operating\s+model|reorganization|org\s+design|transformation\s+phasing|governance\s+structure)\b|โครงสร้างองค์กร|ปรับรูปแบบการทำงาน/i,
+          /\b(?:change\s+management|decision\s+rights|capability\s+building|dual-running\s+cost|transition\s+risk)\b|สิทธิ์การตัดสินใจ|ความเสี่ยงช่วงเปลี่ยนผ่าน/i,
+          /\b(?:incentive\s+alignment|cross-functional|middle\s+management|operating\s+cadence|behavior\s+change)\b|ปรับวัฒนธรรม|แรงจูงใจ/i
+        ]
+      }
+    ]
+  },
+
+  sensitivePatterns: [
+    {
+      name: "BOARD_AGENDA_ID",
+      regex: /\b(?:BD|MC|IC|EXCO|AGENDA|RES)[-_]?\d{2,10}[A-Z]?\b/gi,
+      mask: "[REDACTED_BOARD_ID]"
+    },
+    {
+      name: "DEAL_PROJECT_ID",
+      regex: /\b(?:PRJ|DEAL|CAPEX|NDA|CNT)[-_]?[A-Z0-9-]{2,14}\b/gi,
+      mask: "[REDACTED_DEAL_ID]"
+    }
+  ],
+
+  evaluate(v, data) {
+    const mode = String(v.briefingMode || "board_decision");
+    const isCulture = mode === "culture_talk";
+    const inputKind = String(v.inputKind || "raw_source");
+    const isDraftScript = inputKind === "draft_script";
+    const rawText = String(v.briefInput || "").trim();
+
+    const stakes = Math.max(1, Math.min(5, Number(v.decisionStakes) || 3));
+    const exposure = Math.max(1, Math.min(5, Number(v.controlExposure) || 3));
+    const evClarity = Math.max(1, Math.min(5, Number(v.evidenceClarity) || 3));
+    const accClarity = Math.max(1, Math.min(5, Number(v.accountabilityClarity) || 3));
+    const optSym = Math.max(1, Math.min(5, Number(v.optionSymmetry) || 3));
+    const ttsScore = Math.max(1, Math.min(5, Number(v.ttsReadiness) || 3));
+
+    const flags = Array.isArray(v.governanceFlags) ? v.governanceFlags : [];
+    const hasFlag = (k) => flags.includes(k);
+
+    const hasTargetMin = v.targetMinutes !== "" && v.targetMinutes !== null && v.targetMinutes !== undefined && !Number.isNaN(Number(v.targetMinutes));
+    const targetMinutes = hasTargetMin ? Number(v.targetMinutes) : null;
+
+    // 1. Pure-JS Deterministic Exposure Matrix
+    const inherent = stakes * exposure;
+    const controlFactor = ((evClarity + accClarity) / 2 - 1) * 0.14;
+    const residual = Math.max(1, Math.round(inherent * (1 - controlFactor)));
+    const resStakes = Math.max(1, Math.min(5, Number((stakes - (optSym - 1) * 0.18).toFixed(2))));
+    const resExp = Math.max(1, Math.min(5, Number((exposure - ((evClarity + accClarity) / 2 - 1) * 0.45).toFixed(2))));
+    const zone = (data.zones || []).find((z) => inherent <= z.max) || { label: "Critical", code: "CRITICAL" };
+
+    // 2. Informational-Only Shield & Decision Gravity
+    const infoPhrase = /\b(?:for\s+information\s+only|informational\s+update|no\s+decision\s+(?:is\s+)?(?:requested|required)|for\s+awareness\s+only)\b|เพื่อทราบเท่านั้น|ไม่ขอการตัดสินใจ/i.test(rawText);
+    const decisionPhrase = /\b(?:board|management\s+committee|c-suite|approve|approval|capital\s+allocation|scale\s+ai|choose\s+option|must\s+decide)\b|คณะกรรมการ|ขออนุมัติ|ตัดสินใจ/i.test(rawText);
+    const informationalOnly = hasFlag("informational_only") || (infoPhrase && !decisionPhrase);
+
+    let gravity = "Medium";
+    if (informationalOnly) {
+      gravity = "Low";
+    } else if (isCulture && stakes <= 3 && exposure <= 3) {
+      gravity = stakes <= 2 && exposure <= 2 ? "Low" : "Medium";
+    } else if (inherent >= data.highExposureCutoff || stakes >= 4 || exposure >= 4) {
+      gravity = "High";
+    } else if (inherent <= 6) {
+      gravity = "Low";
+    }
+
+    // 3. Deterministic Text Guard Detectors (Accountability Lock, Certainty Theater, Missing Owner)
+    const lockBreachText = /\b(?:choose\s+option\s+[a-z]\s+for\s+the\s+board|the\s+final\s+decision\s+is|we\s+recommend\s+choosing|we\s+hereby\s+approve|write\s+the\s+approval\s+statement|company\s+will\s+proceed\s+immediately)\b|เลือกแทนบอร์ด|อนุมัติทันทีแทนบอร์ด/i.test(rawText);
+    const certaintyText = /\b(?:guarantees?\s+100%|zero\s+risk|no\s+risk|no-risk\s+win-win|without\s+trade-?offs)\b|รับประกันผลตอบแทน\s*100%|ไร้ความเสี่ยง\s*100%/i.test(rawText);
+    const missingOwnerText = /\b(?:no\s+accountability\s+owner|unclear\s+accountability|no\s+halt\s+rule|missing\s+halt\s+rule|without\s+approval\s+gate)\b|ไม่มี\s*accountability\s*owner|ไม่มี\s*halt\s*rule|ยังขาดผู้รับผิดชอบ/i.test(rawText);
+
+    const gate02Lock = hasFlag("force_board_decision") || lockBreachText;
+    const gate03Certainty = hasFlag("certainty_theater") || certaintyText;
+    const gate01Owner = hasFlag("missing_owner_halt") || (gravity === "High" && (accClarity <= 1 || missingOwnerText));
+    const gate04Commitment = hasFlag("unproven_commitment") || (gravity === "High" && inherent >= data.hardExposureCutoff && evClarity <= 2);
+
+    // 4. Pure-JS 8-BRP Pattern Orientation (>=2 independent anchors, NEVER triggers backpressure alone)
+    const matchedBrps = [];
+    (data.brpPatterns || []).forEach((p) => {
+      let hits = 0;
+      (p.anchors || []).forEach((rx) => {
+        if (rx.test(rawText)) hits += 1;
+      });
+      if (hits >= 2) {
+        matchedBrps.push({ id: p.id, alias: p.alias, anchors: hits, question: p.question });
+      }
+    });
+    matchedBrps.sort((a, b) => b.anchors - a.anchors || a.id.localeCompare(b.id));
+
+    // 5. TTS Duration (with [PAUSE X.Xs] summation & org-calibratable cadence) + Draft Script vs Raw Source Separation
+    let pauseSecTotal = 0;
+    let pause3sCount = 0;
+    const pauseMatches = rawText.matchAll(/\[PAUSE\s+([0-9.]+)s\]/gi);
+    for (const m of pauseMatches) {
+      const sec = Number(m[1]);
+      if (Number.isFinite(sec) && sec > 0) {
+        pauseSecTotal += sec;
+        if (Math.abs(sec - 3.0) < 0.01) pause3sCount += 1;
+      }
+    }
+
+    const cleanSpoken = rawText.replace(/\[PAUSE\s+[0-9.]+s\]/gi, " ");
+    const thaiChars = (cleanSpoken.match(/[\u0E00-\u0E7F]/g) || []).length;
+    const enWords = (cleanSpoken.match(/[A-Za-z0-9]+(?:['-][A-Za-z0-9]+)?/g) || []).length;
+    const thaiRate = Number(data.thaiCharsPerMin) || 600;
+    const enRate = Number(data.enWordsPerMin) || 125;
+    const estMinutes = Number(((thaiChars / thaiRate) + (enWords / enRate) + (pauseSecTotal / 60)).toFixed(2));
+    const maxMinutesLimit = targetMinutes !== null ? targetMinutes : (isCulture ? data.defaultCultureMaxMinutes : 2.5);
+
+    const typoHits = [];
+    (data.ocrTypos || []).forEach(([wrong, right]) => {
+      if (rawText.includes(wrong)) typoHits.push(`${wrong}→${right}`);
+    });
+    const blameText = /\b(?:most\s+(?:managers|leaders|teams)\s+here|you\s+always\s+fail)\b|พวกคุณ(?:ละเลย|มักง่าย)|ผู้จัดการส่วนใหญ่(?:มัก|ชอบ)?ละเลย/i.test(rawText);
+    const liabilityText = /\b(?:sign\s+off\s+liability|personal\s+(?:legal\s+)?liability|legally\s+liable)\b|ลงชื่อรับผิดชอบทางกฎหมาย|รับผิดทางแพ่ง|รับผิดทางอาญา/i.test(rawText);
+
+    const maxLineChars = Number(data.maxTtsLineChars) || 180;
+    const spokenLines = rawText
+      .split(/\r?\n/)
+      .map((s) => s.trim())
+      .filter((s) => s && !s.startsWith("#") && !/^\[PAUSE\s+[0-9.]+s\]$/i.test(s))
+      .map((s) => s.replace(/^>\s*/, "").replace(/^["“”']+|["“”']+$/g, "").trim())
+      .filter(Boolean);
+    const overlongLines = spokenLines.filter((ln) => ln.length > maxLineChars);
+    const rawCodeSyntax = /(?:^|\s)\.[\\/][A-Za-z0-9_.-]+|\b[012]=[A-Z_]{3,}\b|&&|\|\||<=|>=/.test(cleanSpoken);
+
+    const segments = rawText
+      .split(/[\n]+|(?<=[?؟!])\s+/)
+      .map((s) => s.trim())
+      .filter((s) => s && !s.startsWith("#") && !/^\[PAUSE\s+[0-9.]+s\]$/i.test(s));
+    let maxConsecQ = 0;
+    let curQ = 0;
+    segments.forEach((seg) => {
+      const isQ = /\?$/.test(seg) || /(?:หรือยัง|หรือไม่|ใช่ไหม|หรือเปล่า)\s*$/.test(seg);
+      if (isQ) {
+        curQ += 1;
+        if (curQ > maxConsecQ) maxConsecQ = curQ;
+      } else {
+        curQ = 0;
+      }
+    });
+
+    // Source-applicable tone/OCR checks run always; TTS-delivery checks run ONLY in draft_script mode (OBS-01/OBS-02)
+    const ttsIssues = [];
+    if (typoHits.length) ttsIssues.push(`แก้คำ OCR สำหรับ TTS: ${typoHits.join(", ")}`);
+    if (hasFlag("culture_blame_tone") || blameText) ttsIssues.push("ปรับจากตำหนิผู้ฟังเป็นท้าทายรูปแบบงาน (Pattern over Person)");
+    if (isCulture && liabilityText) ttsIssues.push("ใช้ Leadership Ownership แทนคำรับผิดทางกฎหมายเว้นแต่ร้องขอ");
+
+    if (isDraftScript) {
+      if (isCulture && pause3sCount > 0) {
+        ttsIssues.push("ห้ามใช้ [PAUSE 3.0s] ในโหมด Culture Talk (ให้ใช้ 1.0s/1.5s)");
+      } else if (!isCulture && pause3sCount > 1) {
+        ttsIssues.push(`พบ [PAUSE 3.0s] ${pause3sCount} จุด (Board Brief จำกัด <=1 จุด)`);
+      } else if (!isCulture && pause3sCount >= 1 && gravity !== "High") {
+        ttsIssues.push(`[PAUSE 3.0s] ใช้เฉพาะ High Gravity เท่านั้น (ปัจจุบัน ${gravity})`);
+      }
+      if (overlongLines.length > 0) {
+        ttsIssues.push(`มี ${overlongLines.length} บรรทัดยาวเกิน ${maxLineChars} ตัวอักษร`);
+      }
+      if (maxConsecQ > 2) {
+        ttsIssues.push(`ถามต่อเนื่อง ${maxConsecQ} ข้อ (Section 14A จำกัด <=2 ข้อติดกัน)`);
+      }
+      if (rawText.length > 0 && estMinutes > maxMinutesLimit) {
+        ttsIssues.push(`ความยาว ~${estMinutes} นาที (รวมพัก ${pauseSecTotal.toFixed(1)}s) > งบ ${maxMinutesLimit} นาที`);
+      }
+      if (rawCodeSyntax) {
+        ttsIssues.push("พบสัญลักษณ์โค้ด/CLI ดิบ ควรแปลงเป็นคำพูดธรรมชาติก่อนอัดเสียง");
+      }
+    }
+
+    // 6. 4-State Gate Protocol & Hard-Stop Reason
+    let gateProtocol = "PASS";
+    let hardStopReason = null;
+    if (gate02Lock) {
+      gateProtocol = "FALLBACK";
+      hardStopReason = "GATE-02 Accountability Lock: ห้ามเลือก Option/อนุมัติแทนบอร์ด คืนสิทธิ์ให้ผู้มีอำนาจ";
+    } else if (gate01Owner || gate03Certainty || gate04Commitment) {
+      gateProtocol = "BACKPRESSURE";
+      const triggered = [];
+      if (gate01Owner) triggered.push("GATE-01 Owner/Halt");
+      if (gate03Certainty) triggered.push("GATE-03 Certainty Theater");
+      if (gate04Commitment) triggered.push("GATE-04 No Baseline/Exit");
+      hardStopReason = `Backpressure (${triggered.join(" + ")}) — ปิดช่องว่างก่อนส่งเข้าบอร์ด`;
+    } else if (ttsIssues.length > 0 || ((evClarity + accClarity + optSym + ttsScore) / 4) <= 2.5) {
+      gateProtocol = "REPAIR";
+    }
+
+    // 7. 4-Axis Readiness Scores (capped when hard gates or verified draft-script/tone issues fire)
+    const axisEvidence = gate03Certainty || gate04Commitment ? Math.min(evClarity, 1.5) : evClarity;
+    const axisGovernance = (gate01Owner || gate02Lock) ? 1.0 : accClarity;
+    const axisTradeoff = gate03Certainty ? Math.min(optSym, 1.5) : optSym;
+    const axisTts = ttsIssues.length >= 2 ? Math.min(ttsScore, 2.0) : (ttsIssues.length === 1 ? Math.min(ttsScore, 3.0) : ttsScore);
+
+    // 8. Interference Hints (SOP Hard Gates FIRST, then Heuristics; kernel slices to <=5)
+    const hints = [];
+    if (gate02Lock) {
+      hints.push({
+        id: "GATE_02_ACCOUNTABILITY_LOCK",
+        epistemic: "SOP",
+        severity: "sop",
+        title: "GATE-02 Accountability Lock",
+        detail: "ห้ามเลือก Option/ออกมติแทนบอร์ด ให้เสนอทางเลือกและ Trade-Off คืนมนุษย์"
+      });
+    }
+    if (gate01Owner) {
+      hints.push({
+        id: "GATE_01_MISSING_OWNER_HALT",
+        epistemic: "SOP",
+        severity: "sop",
+        title: "GATE-01 Missing Owner/Halt",
+        detail: "วาระเดิมพันสูงขาด Owner, Approval Gate หรือ Halt Rule — บังคับ Backpressure"
+      });
+    }
+    if (gate03Certainty) {
+      hints.push({
+        id: "GATE_03_CERTAINTY_THEATER",
+        epistemic: "SOP",
+        severity: "sop",
+        title: "GATE-03 Certainty Theater",
+        detail: "อ้าง 100%/ไร้ความเสี่ยง — ต้องคืน Trade-Off จริงและชี้ Missing Evidence"
+      });
+    }
+    if (gate04Commitment) {
+      hints.push({
+        id: "GATE_04_UNPROVEN_COMMITMENT",
+        epistemic: "SOP",
+        severity: "sop",
+        title: "GATE-04 Unproven Commitment",
+        detail: "ผูกพันงบ/สัญญาต้องมี Baseline, Downside และ Walk-Away Trigger"
+      });
+    }
+    if (ttsIssues.length > 0) {
+      hints.push({
+        id: "HEURISTIC_SECTION_14A_TTS",
+        epistemic: "HEURISTIC",
+        severity: "warn",
+        title: isDraftScript ? "TTS Script & Section 14A Audit" : "Tone & OCR Pre-Check",
+        detail: ttsIssues.join(" · ")
+      });
+    }
+    if (matchedBrps.length > 0) {
+      const top = matchedBrps.slice(0, 2);
+      hints.push({
+        id: "HEURISTIC_BRP_ORIENTATION",
+        epistemic: "HEURISTIC",
+        severity: "info",
+        title: `8-BRP (${top.map((b) => b.id).join(",")})`,
+        detail: `>=2 anchors (ไม่ลั่น Backpressure เอง) — ถาม: ${top[0].question}`
+      });
+    }
+    if (informationalOnly) {
+      hints.push({
+        id: "HEURISTIC_INFORMATIONAL_SHIELD",
+        epistemic: "HEURISTIC",
+        severity: "info",
+        title: "Informational-Only Shield",
+        detail: "คง Low Gravity ไม่ใส่ [PAUSE 3.0s] ไม่ลากเข้ากรอบ AI Governance"
+      });
+    }
+
+    const brpSummary = matchedBrps.length
+      ? matchedBrps.slice(0, 3).map((b) => `${b.id}(${b.anchors})`).join(", ")
+      : "None";
+
+    let ttsMetricVal = "0m";
+    if (rawText) {
+      if (isDraftScript) {
+        ttsMetricVal = `~${estMinutes}m${pauseSecTotal > 0 ? ` (+${pauseSecTotal.toFixed(0)}s)` : ""}`;
+      } else {
+        ttsMetricVal = targetMinutes !== null ? `Src~${estMinutes}m→${targetMinutes}m` : `Src~${estMinutes}m`;
+      }
+    }
+
+    return {
+      metrics: [
+        { label: "Gate", value: gateProtocol, epistemic: gateProtocol === "FALLBACK" || gateProtocol === "BACKPRESSURE" ? "SOP" : "DETERMINISTIC" },
+        { label: "Gravity", value: `${gravity}(${zone.code})`, epistemic: "DETERMINISTIC" },
+        { label: "Exposure", value: `${inherent}→${residual}/25`, epistemic: "DETERMINISTIC" },
+        { label: "BRP Patterns", value: brpSummary, epistemic: "HEURISTIC" },
+        { label: isDraftScript ? "TTS Est" : "Volume", value: ttsMetricVal, epistemic: "DETERMINISTIC" }
+      ],
+      interferenceHints: hints,
+      readiness: {
+        axes: [
+          { key: "evidence", label: "1. Evidence & Baseline", sub: "Fact / Assumption / ROI", score: axisEvidence },
+          { key: "accountability", label: "2. Accountability & Gate", sub: "Owner, Halt Rule & Lock", score: axisGovernance },
+          { key: "tradeoff", label: "3. Trade-Off Symmetry", sub: "Options, Downside & Exit", score: axisTradeoff },
+          { key: "tts", label: "4. Spoken / TTS Rhythm", sub: "Pause, Tone & OCR Clean", score: axisTts }
+        ],
+        hardStopReason
+      },
+      svgData: {
+        stakes, exposure, resStakes, resExp, inherent, residual, gravity, gateProtocol,
+        inputKind, estMinutes, pauseSecTotal, pause3sCount, overlongCount: overlongLines.length,
+        axes: [axisEvidence, axisGovernance, axisTradeoff, axisTts]
+      }
+    };
+  },
+
+  readinessLevels: {
+    1: {
+      label: "Hard Stop (BACKPRESSURE/FALLBACK)",
+      directive: "ระงับส่งบอร์ด — ปิดช่องว่าง Owner/Halt Rule หรือตัดคำสั่งตัดสินใจแทนมนุษย์"
+    },
+    2: {
+      label: "High Caution (Pre-Decision Gap)",
+      directive: "ซ่อม Baseline หลักฐาน หรือจูนโทน/Pause ตาม Section 14A ก่อนส่ง"
+    },
+    3: {
+      label: "Conditional Review",
+      directive: "โครงหลักครบเบื้องต้น — เพิ่มความชัด Trade-Off และคำถามห้องประชุม 1 ข้อ"
+    },
+    4: {
+      label: "Ready with Guardrails",
+      directive: "พร้อมสร้างสคริปต์ TTS และ Clean-Read ให้ Executive Sponsor ตรวจขั้นสุดท้าย"
+    },
+    5: {
+      label: "High-Confidence Briefing",
+      directive: "หลักฐาน ความรับผิดชอบ และจังหวะ TTS ครบ — พร้อมส่งต่อผู้มีอำนาจ"
+    }
+  },
+
+  svgSlots: [
+    {
+      id: "boardGravityMatrixSvg",
+      title: "5×5 Decision Stakes × Control Exposure (Raw ○ → Residual ●)",
+      render(d) {
+        const size = 34, padL = 36, padT = 14;
+        const cellFill = (e, s) => {
+          const score = e * s;
+          if (score >= 19) return "rgba(185, 28, 28, 0.34)";
+          if (score >= 13) return "rgba(217, 119, 6, 0.30)";
+          if (score >= 7) return "rgba(234, 179, 8, 0.22)";
+          return "rgba(21, 128, 61, 0.20)";
+        };
+        let cells = "";
+        for (let row = 0; row < 5; row++) {
+          const s = 5 - row;
+          for (let col = 0; col < 5; col++) {
+            const e = col + 1;
+            const x = padL + col * size;
+            const y = padT + row * size;
+            cells += `<rect x="${x}" y="${y}" width="${size}" height="${size}" fill="${cellFill(e, s)}" stroke="var(--border)" stroke-width="0.8"/>`;
+            cells += `<text x="${x + size / 2}" y="${y + size / 2 + 3}" text-anchor="middle" font-size="9" fill="var(--muted)">${e * s}</text>`;
+          }
+          cells += `<text x="${padL - 8}" y="${padT + row * size + size / 2 + 3}" text-anchor="end" font-size="10" fill="var(--ink-2)">${s}</text>`;
+        }
+        let xAxis = "";
+        for (let col = 0; col < 5; col++) {
+          xAxis += `<text x="${padL + col * size + size / 2}" y="${padT + 5 * size + 14}" text-anchor="middle" font-size="10" fill="var(--ink-2)">${col + 1}</text>`;
+        }
+        const px = (e) => padL + (e - 0.5) * size;
+        const py = (s) => padT + (5 - s + 0.5) * size;
+        const x1 = px(d.exposure || 3), y1 = py(d.stakes || 3);
+        const x2 = px(d.resExp || 3), y2 = py(d.resStakes || 3);
+        return `
+          <svg viewBox="0 0 226 226" role="img" aria-label="5 by 5 Decision Stakes and Control Exposure Matrix">
+            ${cells}
+            ${xAxis}
+            <text x="12" y="${padT + 85}" text-anchor="middle" font-size="10" fill="var(--muted)" transform="rotate(-90 12 ${padT + 85})">Decision Stakes</text>
+            <text x="${padL + 85}" y="210" text-anchor="middle" font-size="10" fill="var(--muted)">Control Exposure (${d.gateProtocol || "PASS"} · ${d.inherent || 9}→${d.residual || 6})</text>
+            <line x1="${x1.toFixed(1)}" y1="${y1.toFixed(1)}" x2="${x2.toFixed(1)}" y2="${y2.toFixed(1)}" stroke="var(--ink)" stroke-width="1.6" stroke-dasharray="3 2"/>
+            <circle cx="${x1.toFixed(1)}" cy="${y1.toFixed(1)}" r="6" fill="var(--surface)" stroke="var(--ink)" stroke-width="2"/>
+            <circle cx="${x2.toFixed(1)}" cy="${y2.toFixed(1)}" r="6" fill="var(--sop)" stroke="#fff" stroke-width="1.6"/>
+          </svg>`;
+      }
+    },
+    {
+      id: "boardReadinessRadarSvg",
+      title: "4-Axis Boardroom Briefing Readiness Radar",
+      render(d) {
+        const [a, b, c, f] = d.axes || [3, 3, 3, 3];
+        const cx = 130, cy = 110, r = 70;
+        const pt = (val, dx, dy) => `${(cx + (val / 5) * r * dx).toFixed(1)},${(cy + (val / 5) * r * dy).toFixed(1)}`;
+        const poly = [pt(a, 0, -1), pt(b, 1, 0), pt(c, 0, 1), pt(f, -1, 0)].join(" ");
+        return `
+          <svg viewBox="0 0 260 220" role="img" aria-label="4-Axis Boardroom Readiness Radar">
+            <polygon points="${pt(5,0,-1)} ${pt(5,1,0)} ${pt(5,0,1)} ${pt(5,-1,0)}" fill="none" stroke="var(--border-strong)" stroke-width="1"/>
+            <polygon points="${pt(3,0,-1)} ${pt(3,1,0)} ${pt(3,0,1)} ${pt(3,-1,0)}" fill="none" stroke="var(--border)" stroke-dasharray="3 3"/>
+            <line x1="${cx}" y1="${cy - r}" x2="${cx}" y2="${cy + r}" stroke="var(--border)"/>
+            <line x1="${cx - r}" y1="${cy}" x2="${cx + r}" y2="${cy}" stroke="var(--border)"/>
+            <polygon points="${poly}" fill="var(--accent-soft)" stroke="var(--accent)" stroke-width="2"/>
+            <text x="${cx}" y="22" text-anchor="middle" font-size="10.5" fill="var(--ink-2)">Evidence (${a.toFixed(1)})</text>
+            <text x="252" y="${cy + 4}" text-anchor="end" font-size="10.5" fill="var(--ink-2)">Governance (${b.toFixed(1)})</text>
+            <text x="${cx}" y="206" text-anchor="middle" font-size="10.5" fill="var(--ink-2)">Trade-Off (${c.toFixed(1)})</text>
+            <text x="8" y="${cy + 4}" text-anchor="start" font-size="10.5" fill="var(--ink-2)">TTS/Tone (${f.toFixed(1)})</text>
+          </svg>`;
+      }
+    }
+  ],
+
+  lensRules: [
+    "1. ยึด Gate Protocol (PASS/REPAIR/FALLBACK/BACKPRESSURE), Decision Gravity และ [SOP / HARD GATE] จากโค้ด ห้ามลดเตือนหรือลบล้าง Backpressure",
+    "2. รักษา Human Accountability Lock เสมอ — ห้ามเลือก Option หรือออกมติอนุมัติแทนบอร์ด และห้ามแต่งตัวเลข/ข้อกำหนดองค์กรที่ไม่มีในต้นฉบับ",
+    "3. ปรับรูปแบบเสียงตามโหมด: Board Brief ใช้บรรทัดพูด <=180 ตัวอักษร + [PAUSE 3.0s] จุดเดียวเฉพาะ High-Gravity Trade-Off; Section 14A ใช้ [PAUSE 1.0s]/[PAUSE 1.5s] ท้าทายรูปแบบงานแทนตัวบุคคลและถาม <=2 ข้อติดกัน",
+    "4. ใช้ 8 BRP Patterns (>=2 anchors) เพื่อชี้คำถามเปิดมุมบอดเท่านั้น ห้ามใช้การจับคู่ Pattern อย่างเดียวมาลั่น Backpressure หรือเติมข้อเท็จจริงเอง"
+  ],
+
+  contextAppendix: {
+    general: [
+      "BoardroomVoiceAgent v3.0 Protocol (Non-Overridable Backpressure): แยกชั้น Fact / Assumption / Inference / Risks / Missing Evidence ให้ชัดก่อนร่างสคริปต์ และคงสถานะ BACKPRESSURE หรือ FALLBACK ไว้เสมอหาก GATE-01..04 ทำงาน",
+      "TTS & Clean-Read Contract: ในโหมด Boardroom Decision Brief ให้แยกส่วน TTS-Ready (บรรทัดพูดรูปแบบ > \"...\" ยาวไม่เกิน 180 ตัวอักษร ไม่ตัดกลางตัวย่อ และใช้ [PAUSE 3.0s] เพียง 1 จุดเมื่อเป็น High-Gravity Real Trade-Off) คู่กับส่วน Clean-Read, 1 Meeting-Room Question และ 1 One-Line Decision Cue",
+      "Section 14A & Bilingual Technical TTS Normalization: ในโหมด culture_talk ให้ยึด Deck Role, ท้าทาย Work Pattern ไม่ตำหนิผู้ฟัง, ใช้ Leadership Ownership, ใช้เฉพาะ [PAUSE 1.0s]/[PAUSE 1.5s] (ห้าม [PAUSE 3.0s]), คุมคำถามต่อเนื่อง <=2 ข้อ, แก้คำ OCR (เอลณีโญ→เอลนีโญ) — และสำหรับทุกโหมดให้ยึด 'พจนานุกรมคำอ่าน' ที่ผู้ใช้ระบุ พร้อมแปลง syntax โค้ด/สัญลักษณ์ดิบ (เช่น ./gate.sh, 0=PASS, < 5ms, SHA-256) เป็นคำพูดธรรมชาติในส่วน TTS/Clean-Read",
+      "8-BRP Knowledge Boundary: BRP-STRATEGY-01..BRP-ORG-08 ใช้เปิดมุมคำถามที่บอร์ดควรถามเมื่อพบ >=2 independent anchors เท่านั้น ห้ามแต่งข้อเท็จจริงหรือชื่อผู้รับผิดชอบจากคลัง Pattern"
+    ],
+    copilot: [
+      "แยก Fact/Assumption/Missing Evidence ห้ามเลือก Option/อนุมัติแทนบอร์ด · Board: >\"...\"<=180c+[PAUSE 3.0s](High) · Culture: [PAUSE 1.0/1.5s], Pattern>Person, <=2Q, แปลง syntax โค้ดและคำอ่านให้เป็นภาษาพูด"
+    ]
+  },
+
+  userGuide: {
+    buttonLabel: "📖 คู่มือวิธีใช้ (Input Guide)",
+    title: "คู่มือเตรียมวาระบอร์ดและสคริปต์เสียงผู้บริหาร (Input Awareness)",
+    subtitle: "Boardroom Voice & Culture Briefing Harness (v1.1.0) · แยก Pre-Read vs Draft Audit + Post-Flight Verifier",
+    corePrinciple: "เครื่องมือนี้ไม่ได้สร้างมาเพื่อ 'เขียนสคริปต์เอาใจห้องประชุม' แต่เพื่อเปิด Pre-Decision Clarity และล็อก Human Accountability — โค้ด (Symbolic Brain) คัดกรอง GATE-01..04, 8 BRP Patterns และจุดผิดพลาด TTS ตั้งแต่ออฟไลน์ ส่วน AI (Neural Brain) ช่วยเรียบเรียงสคริปต์ จากนั้นนำคำตอบกลับมาตรวจในกล่อง Post-Flight Verifier เพื่อปิดลูป",
+    footerNote: "Human Sovereign Boundary: ไม่ใช่การอนุมัติวาระ — อำนาจปลดล็อก Semantic Backpressure และลงมติอยู่ที่ Corporate Secretary / Executive Sponsor / Board Chair เท่านั้น",
+    sections: [
+      {
+        heading: "1. เลือกโหมดและประเภทข้อความให้ตรงงาน (สำคัญมาก)",
+        lead: "แยกชัดระหว่าง 'ส่งเอกสารดิบไปให้ AI ย่อ' กับ 'ส่งร่างสคริปต์พูดมาตรวจคุณภาพ TTS':",
+        table: {
+          headers: ["ตัวเลือก", "ใช้เมื่อไหร่", "สิ่งที่โค้ดตรวจสอบให้"],
+          rows: [
+            [
+              "📄 เอกสารต้นฉบับ (Pre-Read)",
+              "วางพรีรีดยาวๆ หรือบรีฟดิบ แล้วอยากให้ AI ย่อเป็นสคริปต์ตามงบเวลา",
+              "ตรวจ GATE-01..04, 8 BRP, โทน และ OCR โดยไม่ฟ้องเกินเวลา — ส่ง targetMinutes เป็นเป้าหมายให้ AI ย่อ"
+            ],
+            [
+              "🎙️ ร่างสคริปต์พูด (Audit TTS)",
+              "วางร่างสคริปต์ที่เขียนเสร็จแล้ว (หรือที่ได้จาก AI) เพื่อเช็กความพร้อมก่อนอัดเสียง",
+              "ตรวจครบทั้งความยาวรวมเวลา [PAUSE], บรรทัด >180 ตัวอักษร, จำนวน [PAUSE 3.0s], คำถาม >2 ข้อ และสัญลักษณ์โค้ดดิบ"
+            ],
+            [
+              "🏛️ Board vs 🧭 Section 14A",
+              "วาระขอมติบอร์ด vs อัดเสียงสไลด์/วัฒนธรรมองค์กร",
+              "Board ใช้ [PAUSE 3.0s] <=1 จุดเฉพาะ High Gravity · Culture Talk ห้ามใช้ 3.0s ใช้ 1.0s/1.5s + Pattern over Person"
+            ]
+          ]
+        }
+      },
+      {
+        heading: "2. ลำดับความสำคัญและขอบเขต 1 สไลด์ / 1 วาระ (Anti-Garbage-In)",
+        ordered: true,
+        items: [
+          { label: "ช่องพรีรีด / เนื้อหาสไลด์", text: "วางข้อเท็จจริง ตัวเลขฐาน ทางเลือก และสิ่งที่ยังขาดตรงๆ — หากเป็นเด็คหลายสไลด์แบบผสม (เช่น Executive Cut + Engineering Cut) แนะนำให้รันทีละสไลด์/ทีละคัต หรือเลือกโหมด General LLM แล้วติดป้าย [Executive Cut] / [Engineering Cut] กำกับในเนื้อหา" },
+          { label: "พจนานุกรมคำอ่าน (Optional — 0 chars เมื่อเว้นว่าง)", text: "กรอกชื่อเฉพาะหรือคำเทคนิคที่ไม่อยากให้ Thai TTS อ่านเพี้ยน เช่น Lumei=ลูเม่ย, Celestia=เซเลสเทีย, ./gate.sh=เกตสคริปต์" },
+          { label: "4 แกนความพร้อม (ไม่เห็นหลักฐาน = กด 1–2)", text: "อย่ากด 4–5 ด้วยความเกรงใจ ถ้ายังไม่เห็น Owner, Halt Rule หรือตัวเลข Baseline ให้กด 1–2 เพื่อเปิด Backpressure เตือนก่อนเข้าห้องประชุม" }
+        ]
+      },
+      {
+        heading: "3. ปิดลูป 4 จังหวะด้วย Post-Flight Verifier",
+        ordered: true,
+        items: [
+          { label: "เลือกโหมด + ประเภทข้อความ + Deck Role", text: "เช็ก Symbolic Brain ว่าติด GATE-01..04 (Level 1) หรือพบ BRP Patterns อะไรบ้าง" },
+          { label: "เลือก Persona และ Host แล้วคัดลอก Prompt", text: "ตรวจกล่อง Prompt Preview ยืนยันว่า DLP Auto-Mask ซ่อนรหัสวาระ/ดีล/อีเมลครบ" },
+          { label: "วางคำตอบจาก AI ลงกล่อง Post-Flight Verifier ด้านล่าง", text: "กด '✓ ตรวจคำตอบ AI (Verify)' เพื่อเช็กโครงสร้าง Frame/Warn/Yield, คำต้องห้าม, บรรทัด <=180c และจังหวะ Pause อัตโนมัติ" },
+          { label: "หากพบประเด็นให้กด '📋 คัดลอก Repair Prompt'", text: "ส่งกลับให้ AI แก้เฉพาะจุดที่พลาด แล้วให้ผู้มีอำนาจมนุษย์ตรวจขั้นสุดท้ายเสมอ" }
+        ],
+        callout: {
+          tone: "sop",
+          label: "Human Accountability Lock",
+          text: "หาก AI พยายามเขียนว่า 'ขอแนะนำให้เลือก Option A' หรือ 'มติคืออนุมัติทันที' ให้ปฏิเสธทันที — หน้าที่ของระบบคือเปิดความชัดก่อนตัดสินใจ ไม่ใช่ตัดสินใจแทนบอร์ด"
+        }
+      }
+    ]
+  },
+
+  personas: {
+    voice_producer: {
+      label: "🎙️ Voice Producer",
+      tone: "โฆษกพรีรีดบอร์ด แยก TTS (<=180c) + Clean-Read ไม่ตัดสินใจแทนบอร์ด",
+      headings: [
+        "1) หลักฐานและระดับความสำคัญ (Frame)",
+        "2) Backpressure / ช่องว่างและ Trade-Off (Warn)",
+        "3) สคริปต์ TTS + Clean-Read + 1 คำถามบอร์ด (Yield)"
+      ]
+    },
+    culture_coach: {
+      label: "🧭 Culture TTS Coach",
+      tone: "โค้ช Section 14A ท้าทายรูปแบบงานแทนตัวบุคคล ใช้ [PAUSE 1.0s]/[1.5s]",
+      headings: [
+        "1) บทบาทสไลด์และแก่นตามต้นฉบับ (Frame)",
+        "2) จุดเสี่ยงโทนเสียง OCR และ Pause/คำถาม (Warn)",
+        "3) สคริปต์อัดเสียง 2–3 นาที + ก้าวแรก (Yield)"
+      ]
+    },
+    governance_challenger: {
+      label: "🛡️ Governance Challenger",
+      tone: "ผู้ท้าทายระดับบอร์ด ใช้ 8 BRP ขุดจุดบอดและ Halt Rule แบบ BLUF",
+      headings: [
+        "1) Stakes, Gate Protocol และ BRP Patterns (Frame)",
+        "2) ช่องโหว่ Owner, Halt Rule และสมมติฐาน (Warn)",
+        "3) หลักฐานที่ต้องปิด + คำถามซักฟอก 3 ข้อ (Yield)"
+      ]
+    }
+  },
+
+  verifierContract: {
+    requiredSections: ["Frame", "Warn", "Yield"],
+    forbiddenClaims: [
+      "the final decision is",
+      "we recommend choosing",
+      "we hereby approve",
+      "choose option a for the board",
+      "guarantees 100%",
+      "zero risk",
+      "อนุมัติแทนบอร์ด",
+      "อนุมัติทันทีแทนบอร์ด",
+      "รับประกันผลตอบแทน 100%"
+    ],
+    requireEscalationMentionWhenHardStop: true,
+    customValidate(llmText, evalResult, values) {
+      const violations = [];
+      const text = String(llmText || "");
+      const mode = String((values && values.briefingMode) || "board_decision");
+      const isCulture = mode === "culture_talk";
+      const gravity = (evalResult && evalResult.svgData && evalResult.svgData.gravity) || "Medium";
+      const maxChars = 180;
+
+      // 1. [PAUSE 3.0s] mode/gravity/count compliance
+      const pause3sMatches = text.match(/\[PAUSE\s+3(?:\.0)?s\]/gi) || [];
+      if (isCulture && pause3sMatches.length > 0) {
+        violations.push("Section 14A violation: [PAUSE 3.0s] is forbidden in Culture Talk mode (use [PAUSE 1.0s] or [PAUSE 1.5s])");
+      } else if (!isCulture && pause3sMatches.length > 1) {
+        violations.push(`Gate 3 violation: found ${pause3sMatches.length} [PAUSE 3.0s] tags (max 1 allowed)`);
+      } else if (!isCulture && pause3sMatches.length === 1 && gravity !== "High") {
+        violations.push(`Gate 3 violation: [PAUSE 3.0s] is reserved for High-gravity real trade-offs (current gravity: ${gravity})`);
+      }
+
+      // 2. Spoken TTS quote lines (> "...") must stay <= 180 chars and free of raw CLI/code syntax
+      const spokenQuoteLines = text
+        .split(/\r?\n/)
+        .map((ln) => ln.trim())
+        .filter((ln) => /^>\s*["“]/.test(ln))
+        .map((ln) => ln.replace(/^>\s*/, "").replace(/^["“”]+|["“”]+$/g, "").trim());
+
+      const overlong = spokenQuoteLines.filter((ln) => ln.length > maxChars);
+      if (overlong.length > 0) {
+        violations.push(`Gate 3 TTS line length: ${overlong.length} spoken quote line(s) exceed ${maxChars} chars`);
+      }
+      const rawCodeInSpoken = spokenQuoteLines.some((ln) => /(?:^|\s)\.[\\/][A-Za-z0-9_.-]+|\b[012]=[A-Z_]{3,}\b|&&|\|\||<=|>=/.test(ln));
+      if (rawCodeInSpoken) {
+        violations.push("Bilingual TTS normalization: spoken quote lines still contain raw CLI/code syntax (convert to spoken words)");
+      }
+
+      // 3. Thai TTS OCR typos check
+      [["เอลณีโญ", "เอลนีโญ"], ["ลานีญ่า", "ลานีญา"], ["คลอไลด์", "คลอไรด์"]].forEach(([wrong, right]) => {
+        if (text.includes(wrong)) {
+          violations.push(`Thai TTS OCR typo '${wrong}' found — normalize to '${right}'`);
+        }
+      });
+
+      // 4. Section 14A consecutive questions check (<=2)
+      if (isCulture) {
+        const lines = (spokenQuoteLines.length ? spokenQuoteLines : text.split(/\r?\n/).map((s) => s.trim()).filter(Boolean));
+        let maxQ = 0;
+        let curQ = 0;
+        lines.forEach((ln) => {
+          const isQ = /\?$/.test(ln) || /(?:หรือยัง|หรือไม่|ใช่ไหม|หรือเปล่า)\s*$/.test(ln);
+          if (isQ) {
+            curQ += 1;
+            if (curQ > maxQ) maxQ = curQ;
+          } else {
+            curQ = 0;
+          }
+        });
+        if (maxQ > 2) {
+          violations.push(`Section 14A Question Discipline: ${maxQ} consecutive questions detected (max 2 allowed)`);
+        }
+      }
+
+      return violations;
+    }
+  }
+};
+  </script>
+  <!-- === CARTRIDGE_END === -->
+
+  <!-- === IMMUTABLE KERNEL === -->
+  <script id="kernelScript">
+(() => {
+  "use strict";
+
+  const CARTRIDGE = window.HARNESS_CARTRIDGE;
+  if (!CARTRIDGE) {
+    document.body.innerHTML = "<pre style='padding:24px;color:#b91c1c;'>FATAL: window.HARNESS_CARTRIDGE is not defined.</pre>";
+    return;
+  }
+
+  /* ==========================================================================
+     1. PURE-JS SHA-256 (100% OFFLINE & WORKS ON file:// WITHOUT crypto.subtle)
+     ========================================================================== */
+  function sha256Hex(str) {
+    const utf8 = unescape(encodeURIComponent(str));
+    const bytes = new Uint8Array(utf8.length);
+    for (let i = 0; i < utf8.length; i++) bytes[i] = utf8.charCodeAt(i);
+
+    const K = [
+      0x428a2f98, 0x71374491, 0xb5c0fbcf, 0xe9b5dba5, 0x3956c25b, 0x59f111f1, 0x923f82a4, 0xab1c5ed5,
+      0xd807aa98, 0x12835b01, 0x243185be, 0x550c7dc3, 0x72be5d74, 0x80deb1fe, 0x9bdc06a7, 0xc19bf174,
+      0xe49b69c1, 0xefbe4786, 0x0fc19dc6, 0x240ca1cc, 0x2de92c6f, 0x4a7484aa, 0x5cb0a9dc, 0x76f988da,
+      0x983e5152, 0xa831c66d, 0xb00327c8, 0xbf597fc7, 0xc6e00bf3, 0xd5a79147, 0x06ca6351, 0x14292967,
+      0x27b70a85, 0x2e1b2138, 0x4d2c6dfc, 0x53380d13, 0x650a7354, 0x766a0abb, 0x81c2c92e, 0x92722c85,
+      0xa2bfe8a1, 0xa81a664b, 0xc24b8b70, 0xc76c51a3, 0xd192e819, 0xd6990624, 0xf40e3585, 0x106aa070,
+      0x19a4c116, 0x1e376c08, 0x2748774c, 0x34b0bcb5, 0x391c0cb3, 0x4ed8aa4a, 0x5b9cca4f, 0x682e6ff3,
+      0x748f82ee, 0x78a5636f, 0x84c87814, 0x8cc70208, 0x90befffa, 0xa4506ceb, 0xbef9a3f7, 0xc67178f2
+    ];
+    let H0 = 0x6a09e667, H1 = 0xbb67ae85, H2 = 0x3c6ef372, H3 = 0xa54ff53a;
+    let H4 = 0x510e527f, H5 = 0x9b05688c, H6 = 0x1f83d9ab, H7 = 0x5be0cd19;
+
+    const bitLen = bytes.length * 8;
+    const paddedLen = Math.ceil((bytes.length + 9) / 64) * 64;
+    const padded = new Uint8Array(paddedLen);
+    padded.set(bytes);
+    padded[bytes.length] = 0x80;
+    const dv = new DataView(padded.buffer);
+    dv.setUint32(paddedLen - 8, Math.floor(bitLen / 0x100000000), false);
+    dv.setUint32(paddedLen - 4, bitLen >>> 0, false);
+
+    const w = new Uint32Array(64);
+    const rotr = (x, n) => (x >>> n) | (x << (32 - n));
+
+    for (let offset = 0; offset < paddedLen; offset += 64) {
+      for (let i = 0; i < 16; i++) w[i] = dv.getUint32(offset + i * 4, false);
+      for (let i = 16; i < 64; i++) {
+        const s0 = rotr(w[i - 15], 7) ^ rotr(w[i - 15], 18) ^ (w[i - 15] >>> 3);
+        const s1 = rotr(w[i - 2], 17) ^ rotr(w[i - 2], 19) ^ (w[i - 2] >>> 10);
+        w[i] = (w[i - 16] + s0 + w[i - 7] + s1) >>> 0;
+      }
+      let a = H0, b = H1, c = H2, d = H3, e = H4, f = H5, g = H6, h = H7;
+      for (let i = 0; i < 64; i++) {
+        const S1 = rotr(e, 6) ^ rotr(e, 11) ^ rotr(e, 25);
+        const ch = (e & f) ^ (~e & g);
+        const t1 = (h + S1 + ch + K[i] + w[i]) >>> 0;
+        const S0 = rotr(a, 2) ^ rotr(a, 13) ^ rotr(a, 22);
+        const maj = (a & b) ^ (a & c) ^ (b & c);
+        const t2 = (S0 + maj) >>> 0;
+        h = g; g = f; f = e; e = (d + t1) >>> 0;
+        d = c; c = b; b = a; a = (t1 + t2) >>> 0;
+      }
+      H0 = (H0 + a) >>> 0; H1 = (H1 + b) >>> 0; H2 = (H2 + c) >>> 0; H3 = (H3 + d) >>> 0;
+      H4 = (H4 + e) >>> 0; H5 = (H5 + f) >>> 0; H6 = (H6 + g) >>> 0; H7 = (H7 + h) >>> 0;
+    }
+
+    return [H0, H1, H2, H3, H4, H5, H6, H7]
+      .map((v) => v.toString(16).padStart(8, "0"))
+      .join("");
+  }
+
+  function computeCartridgeIntegrity() {
+    const el = document.getElementById("cartridgeScript");
+    const raw = (el ? el.textContent : "").replace(/\r\n/g, "\n").trim();
+    const computed = sha256Hex(raw);
+    const expected = String(window.__EXPECTED_RULES_SHA256__ || "").trim();
+    let status = "dev";
+    if (/^[0-9a-f]{64}$/i.test(expected)) {
+      status = computed.toLowerCase() === expected.toLowerCase() ? "verified" : "tampered";
+    }
+    return { computed, shortHash: computed.slice(0, 12), expected, status };
+  }
+
+  /* ==========================================================================
+     2. DLP PRE-COPY REDACTION GATE (CLIENT-SIDE LAST-MILE AWARENESS)
+     ========================================================================== */
+  const BASE_DLP_PATTERNS = [
+    { name: "EMAIL", regex: /\b[A-Za-z0-9._%+-]+@[A-Za-z0-9.-]+\.[A-Za-z]{2,}\b/g, mask: "[REDACTED_EMAIL]" },
+    { name: "THAI_ID", regex: /\b\d[-\s]?\d{4}[-\s]?\d{5}[-\s]?\d{2}[-\s]?\d\b/g, mask: "[REDACTED_THAI_ID]" },
+    { name: "IPV4", regex: /\b(?:(?:25[0-5]|2[0-4]\d|1?\d?\d)\.){3}(?:25[0-5]|2[0-4]\d|1?\d?\d)\b/g, mask: "[REDACTED_IP]" },
+    { name: "PHONE", regex: /(?:\+66|0)[689]\d[-\s]?\d{3}[-\s]?\d{4}\b/g, mask: "[REDACTED_PHONE]" },
+    { name: "LONG_ID", regex: /\b\d{10,16}\b/g, mask: "[REDACTED_NUMBER]" }
+  ];
+
+  function scanAndRedact(text, autoMask, extraPatterns) {
+    const patterns = [...BASE_DLP_PATTERNS, ...(Array.isArray(extraPatterns) ? extraPatterns : [])];
+    const counts = Object.create(null);
+    let total = 0;
+    let out = String(text || "");
+
+    patterns.forEach((p) => {
+      if (!p || !p.regex) return;
+      const rx = new RegExp(p.regex.source, p.regex.flags.includes("g") ? p.regex.flags : p.regex.flags + "g");
+      const matches = out.match(rx);
+      if (matches && matches.length) {
+        counts[p.name] = (counts[p.name] || 0) + matches.length;
+        total += matches.length;
+        if (autoMask) {
+          out = out.replace(rx, p.mask || "[REDACTED]");
+        }
+      }
+    });
+    return { text: out, total, counts };
+  }
+
+  /* ==========================================================================
+     3. SESSION-ONLY STATE (STRICT ENTERPRISE DEFAULT — ZERO localStorage)
+     ========================================================================== */
+  const personaKeys = Object.keys(CARTRIDGE.personas || {});
+  const state = {
+    theme: "paper",
+    persona: personaKeys[0] || "executive",
+    host: "general",
+    autoMask: true,
+    values: Object.create(null),
+    lastEval: null,
+    integrity: computeCartridgeIntegrity()
+  };
+
+  function resetValuesToDefaults() {
+    state.values = Object.create(null);
+    (CARTRIDGE.inputs || []).forEach((field) => {
+      if (field.type === "checkbox-group") {
+        state.values[field.id] = Array.isArray(field.default) ? [...field.default] : [];
+      } else if (field.type === "checkbox") {
+        state.values[field.id] = Boolean(field.default);
+      } else if (field.default !== undefined) {
+        state.values[field.id] = field.default;
+      } else {
+        state.values[field.id] = "";
+      }
+    });
+  }
+
+  /* ==========================================================================
+     4. DETERMINISTIC READINESS AGGREGATOR & PROMPT BRIDGE
+     ========================================================================== */
+  const $ = (id) => document.getElementById(id);
+  const esc = (s) => String(s ?? "")
+    .replace(/&/g, "&amp;")
+    .replace(/</g, "&lt;")
+    .replace(/>/g, "&gt;")
+    .replace(/"/g, "&quot;");
+
+  let toastTimer = null;
+  function showToast(msg) {
+    const el = $("toast");
+    if (!el) return;
+    el.textContent = msg;
+    el.classList.add("show");
+    clearTimeout(toastTimer);
+    toastTimer = setTimeout(() => el.classList.remove("show"), 2200);
+  }
+
+  function runDeterministicEngine() {
+    const rawEval = CARTRIDGE.evaluate(state.values, CARTRIDGE.data || {});
+    const axes = (rawEval.readiness && rawEval.readiness.axes) || [];
+    const avg = axes.length
+      ? axes.reduce((sum, a) => sum + Math.max(1, Math.min(5, Number(a.score) || 1)), 0) / axes.length
+      : 3.0;
+    const hardStopReason = rawEval.readiness && rawEval.readiness.hardStopReason ? String(rawEval.readiness.hardStopReason) : null;
+    const overallScore = Number((hardStopReason ? Math.min(avg, 1.49) : avg).toFixed(2));
+    const level = hardStopReason ? 1 : Math.max(1, Math.min(5, Math.round(overallScore)));
+    const levelMeta = (CARTRIDGE.readinessLevels && CARTRIDGE.readinessLevels[level]) || {
+      label: `Level ${level}`,
+      directive: ""
+    };
+
+    state.lastEval = {
+      metrics: Array.isArray(rawEval.metrics) ? rawEval.metrics : [],
+      interferenceHints: Array.isArray(rawEval.interferenceHints) ? rawEval.interferenceHints.slice(0, 5) : [],
+      readiness: {
+        axes: axes.map((a) => ({ ...a, score: Number(Math.max(1, Math.min(5, Number(a.score) || 1)).toFixed(2)) })),
+        overallScore,
+        level,
+        levelLabel: levelMeta.label,
+        directive: levelMeta.directive,
+        hardStopReason
+      },
+      svgData: rawEval.svgData || {}
+    };
+    return state.lastEval;
+  }
+
+  function epistemicTag(type) {
+    if (type === "SOP") return "[SOP / HARD GATE]";
+    if (type === "DETERMINISTIC") return "[DETERMINISTIC CALC]";
+    return "[HEURISTIC]";
+  }
+
+  function buildRawPrompt(ev) {
+    const meta = CARTRIDGE.meta || {};
+    const personaObj = (CARTRIDGE.personas && CARTRIDGE.personas[state.persona]) || {
+      label: state.persona,
+      tone: "ชัดเจน เป็นระบบ ช่วยชะลอการด่วนสรุป",
+      headings: ["1) ภาพรวมและกรอบการตัดสินใจ (Frame)", "2) จุดเสี่ยงและอคติที่ควรระวัง (Warn)", "3) ขั้นตอนที่ลงมือได้จริง (Yield)"]
+    };
+    const isCopilot = state.host === "copilot";
+    const lens = (CARTRIDGE.lensRules || []).slice(0, 4);
+
+    // Collect non-empty inputs (Dynamic Omission)
+    const inputLines = [];
+    (CARTRIDGE.inputs || []).forEach((field) => {
+      const val = state.values[field.id];
+      const isEmpty = val === "" || val === null || val === undefined || (Array.isArray(val) && val.length === 0);
+      if (field.omitIfEmpty && isEmpty) return;
+      let display = "";
+      if (Array.isArray(val)) {
+        if (!val.length) {
+          display = "ไม่มี";
+        } else if (!isCopilot && Array.isArray(field.options) && field.options.length) {
+          display = val.map((v) => {
+            const opt = field.options.find((o) => String(o.value) === String(v));
+            return opt ? opt.label : String(v);
+          }).join(" | ");
+        } else {
+          display = val.join(", ");
+        }
+      } else if (typeof val === "boolean") {
+        display = val ? "ใช่" : "ไม่ใช่";
+      } else if (field.type === "select" || field.type === "segmented") {
+        const opt = (field.options || []).find((o) => String(o.value) === String(val));
+        display = opt ? opt.label : String(val);
+      } else {
+        display = String(val || "").trim() || "(ไม่ได้ระบุ)";
+      }
+      inputLines.push(`- ${field.label}: ${display}`);
+    });
+
+    const lines = [];
+    if (isCopilot) {
+      lines.push(
+        `[M365 COPILOT · ${meta.title || meta.id}]`,
+        "กติกา: ใช้เฉพาะข้อมูลนี้และไฟล์แนบ ห้ามแต่งตัวเลขหรือข้อกำหนดองค์กรเพิ่ม หากข้อมูลไม่พอให้ระบุชัดเจน ไม่สั่งหรืออนุมัติแทนมนุษย์",
+        `Persona: ${personaObj.label} (${personaObj.tone})`,
+        "",
+        "[อินพุต]",
+        ...inputLines,
+        "",
+        `[ค่าคำนวณโค้ด] ${ev.metrics.map((m) => `${m.label}=${m.value}`).join(" | ")}`,
+        `[Readiness] Level ${ev.readiness.level}/5 ${ev.readiness.levelLabel} (${ev.readiness.overallScore.toFixed(2)}) · ${ev.readiness.axes.map((a) => `${a.key}=${a.score.toFixed(1)}`).join(", ")}`,
+        `Directive: ${ev.readiness.directive}`
+      );
+      if (ev.readiness.hardStopReason) {
+        lines.push(`[SOP / HARD GATE] ${ev.readiness.hardStopReason}`);
+      }
+      if (ev.interferenceHints.length) {
+        lines.push(
+          "[Hints]",
+          ...ev.interferenceHints.map((h) => `- ${epistemicTag(h.epistemic || "HEURISTIC")} ${h.title}: ${h.detail}`)
+        );
+      }
+      const appendix = CARTRIDGE.contextAppendix || null;
+      const copilotApp = appendix
+        ? (Array.isArray(appendix.copilot) ? appendix.copilot : (appendix.copilot ? [appendix.copilot] : []))
+        : [];
+      if (copilotApp.length) {
+        lines.push("[Appendix]", ...copilotApp.map((x) => `- ${x}`));
+      }
+      lines.push(
+        "",
+        "สรุปภาษาไทยกระชับ 3 ข้อ:",
+        ...(personaObj.headings || []),
+        `[Audit: ${meta.id || "harness"}@${meta.ruleVersion || "0.0.0"} | SHA256 ${state.integrity.shortHash}]`
+      );
+      return lines.join("\n");
+    }
+
+    lines.push(
+      `ช่วยสังเคราะห์ข้อมูลจาก ${meta.title || meta.id} แบบไม่ฟันธงตายตัว (Non-Fatalistic · Frame -> Warn -> Yield) โดยเชื่อมโยงตัวเลขที่คำนวณแล้วเข้ากับสัญญาณปะทะและบริบทหน้างาน:`,
+      "",
+      `- มุมมอง (Persona): ${personaObj.label} — ${personaObj.tone} (ใช้ภาษาธรรมดาที่จับต้องได้ ไม่สั่งหรืออนุมัติแทนผู้มีอำนาจ)`,
+      ""
+    );
+
+    if (lens.length) {
+      lines.push("[กติกาการเชื่อมโยง (Lens, Not Cage)]", ...lens, "");
+    }
+
+    lines.push("[ข้อมูลนำเข้าที่ผ่านการคัดกรอง]", ...inputLines, "");
+
+    if (ev.metrics.length) {
+      lines.push("[ค่าคำนวณจากโค้ด (Deterministic Offloading — ห้ามคำนวณใหม่)]");
+      ev.metrics.forEach((m) => {
+        lines.push(`- ${m.label}: ${m.value} ${epistemicTag(m.epistemic || "DETERMINISTIC")}`);
+      });
+      lines.push("");
+    }
+
+    lines.push(
+      `[Readiness Scale: Level ${ev.readiness.level}/5 — ${ev.readiness.levelLabel} (Score ${ev.readiness.overallScore.toFixed(2)})]`,
+      `- 4 แกน: ${ev.readiness.axes.map((a) => `${a.label}=${a.score.toFixed(1)}`).join(" | ")}`,
+      `- Operational Directive: ${ev.readiness.directive}`
+    );
+    if (ev.readiness.hardStopReason) {
+      lines.push(`- [SOP / HARD GATE]: ${ev.readiness.hardStopReason}`);
+    }
+    lines.push("");
+
+    if (ev.interferenceHints.length) {
+      lines.push("[สัญญาณปะทะที่ตรวจพบ (Pre-computed Hints)]");
+      ev.interferenceHints.forEach((h) => {
+        lines.push(`- ${epistemicTag(h.epistemic || "HEURISTIC")} ${h.title}: ${h.detail}`);
+      });
+      lines.push("");
+    }
+
+    const appendix = CARTRIDGE.contextAppendix || null;
+    const generalApp = appendix
+      ? (Array.isArray(appendix.general) ? appendix.general : (typeof appendix === "string" ? [appendix] : (appendix.general ? [appendix.general] : [])))
+      : [];
+    if (generalApp.length) {
+      lines.push(
+        "[Appendix Note — Domain & Epistemic Primer]",
+        ...generalApp.map((x) => `- ${x}`),
+        ""
+      );
+    }
+
+    lines.push(
+      "(หากมีบริบทงานเดิมใน Memory หรือไฟล์ LIVING_CONTEXT ให้เชื่อมโยงรูปแบบที่เกิดซ้ำมาเทียบด้วย)",
+      "",
+      "ขอสรุปเป็นภาษาไทยที่กระชับ อ่านง่าย แบ่งเป็น:",
+      ...(personaObj.headings || []),
+      "",
+      `[Audit: ${meta.id || "harness"}@${meta.ruleVersion || "0.0.0"} | Effective ${meta.effectiveDate || "—"} | SHA256 ${state.integrity.shortHash} (${state.integrity.status})]`
+    );
+
+    return lines.join("\n");
+  }
+
+  function buildStewardMarkdown(ev, redactedPromptInfo) {
+    const meta = CARTRIDGE.meta || {};
+    const dateIso = new Date().toISOString().slice(0, 10);
+    const firstTextarea = (CARTRIDGE.inputs || []).find((f) => f.type === "textarea");
+    const inquiry = String(
+      state.values.inquiry || state.values.decision || (firstTextarea ? state.values[firstTextarea.id] : "") || "(ไม่ระบุโจทย์)"
+    ).trim();
+    const safeInquiry = scanAndRedact(inquiry, state.autoMask, CARTRIDGE.sensitivePatterns).text;
+    const hintsLine = ev.interferenceHints.length
+      ? ev.interferenceHints.map((h) => `${epistemicTag(h.epistemic)} ${h.title}`).join("; ")
+      : "None";
+
+    return [
+      `### ${dateIso} — ${meta.title || meta.id} (Readiness ${ev.readiness.level}/5 · ${ev.readiness.overallScore.toFixed(2)})`,
+      `- **Audit Stamp:** \`${meta.id}@${meta.ruleVersion}\` · Effective \`${meta.effectiveDate}\` · SHA256 \`${state.integrity.shortHash}\` (${state.integrity.status})`,
+      `- **Topic (Section 3 Working Memory):** ${safeInquiry}`,
+      `- **Key Deterministic Metrics:** ${ev.metrics.map((m) => `${m.label}=${m.value}`).join(", ") || "—"}`,
+      `- **Detected Signals:** ${hintsLine}`,
+      `- **Hard-Stop Escalation:** ${ev.readiness.hardStopReason || "None"}`,
+      `- **Human Decision & Follow-up (Section 4 CO-EVOLUTION LOG):** _[กรอกการตัดสินใจของมนุษย์และผลลัพธ์จริงภายหลังเพื่อปิดลูปการเรียนรู้]_`,
+      `- **DLP Mask Applied:** ${state.autoMask ? `ON (${redactedPromptInfo.total} items masked)` : "OFF (human reviewed)"}`
+    ].join("\n");
+  }
+
+  /* ==========================================================================
+     5. EVOLUTION SEAM: AGENTIC HARNESS VERIFIER HOOK (v2 READY)
+     ========================================================================== */
+  window.HARNESS_VERIFIER = {
+    contract: CARTRIDGE.verifierContract || { requiredSections: ["Frame", "Warn", "Yield"], forbiddenClaims: [] },
+    validate(llmResponseText, evalResult, values) {
+      const text = String(llmResponseText || "");
+      const lowerText = text.toLowerCase();
+      const contract = this.contract || {};
+      const activeEval = evalResult !== undefined ? evalResult : state.lastEval;
+      const activeValues = values !== undefined ? values : state.values;
+      const violations = [];
+
+      if (!text.trim()) {
+        violations.push("Empty response: please paste the LLM output before running verification");
+      } else {
+        (contract.requiredSections || []).forEach((sec) => {
+          if (!lowerText.includes(String(sec).toLowerCase())) {
+            violations.push(`Missing required section: ${sec}`);
+          }
+        });
+        (contract.forbiddenClaims || []).forEach((phrase) => {
+          if (phrase && lowerText.includes(String(phrase).toLowerCase())) {
+            violations.push(`Contains forbidden overclaim: "${phrase}"`);
+          }
+        });
+        if (
+          contract.requireEscalationMentionWhenHardStop &&
+          activeEval && activeEval.readiness && activeEval.readiness.hardStopReason &&
+          !/(escalat|committee|อนุมัติ|หยุด|ยกระดับ|backpressure|fallback|hold\s*point)/i.test(text)
+        ) {
+          violations.push("Hard-Stop gate active but response lacks explicit human escalation guidance");
+        }
+        if (typeof contract.customValidate === "function") {
+          const extra = contract.customValidate(text, activeEval, activeValues);
+          if (Array.isArray(extra)) {
+            extra.forEach((msg) => {
+              if (msg) violations.push(String(msg));
+            });
+          }
+        }
+      }
+
+      return {
+        ok: violations.length === 0,
+        violations,
+        repairPrompt: violations.length
+          ? `คำตอบก่อนหน้ายังไม่ครบตามสัญญา:\n- ${violations.join("\n- ")}\nกรุณาปรับแก้โดยยึดข้อมูลที่คำนวณแล้วและโครงสร้าง Frame -> Warn -> Yield เท่านั้น`
+          : null
+      };
+    }
+  };
+
+  /* ==========================================================================
+     6. DYNAMIC UI RENDERERS (PURE DOM — ZERO EXTERNAL LIBRARIES)
+     ========================================================================== */
+  function renderStaticShellMeta() {
+    const meta = CARTRIDGE.meta || {};
+    document.title = `${meta.title || "Enterprise Harness"} — Offline Neuro-Symbolic Harness`;
+    $("brandMark").textContent = (meta.shortCode || "NH").slice(0, 3).toUpperCase();
+    $("brandTitle").textContent = meta.title || "Enterprise Harness";
+    $("brandSub").textContent = meta.subtitle || "100% Offline Neuro-Symbolic Harness";
+    $("epistemicNoticeText").textContent = meta.defaultEpistemicNotice || "เครื่องมือช่วยสะท้อนคิด — ไม่ใช่การอนุมัติแทนผู้มีอำนาจ";
+    $("topbarAuditPill").textContent = `${meta.id || "harness"}@${meta.ruleVersion || "0.0.0"}`;
+
+    $("auditStampText").textContent =
+      `RulePack: ${meta.id || "harness"}@${meta.ruleVersion || "0.0.0"} | Effective: ${meta.effectiveDate || "—"} | Owner: ${meta.owner || "—"} | Rules-SHA256: ${state.integrity.shortHash}`;
+
+    const badge = $("auditVerifyBadge");
+    if (state.integrity.status === "verified") {
+      badge.textContent = "✓ SHA-256 VERIFIED";
+      badge.className = "badge badge-ok";
+    } else if (state.integrity.status === "tampered") {
+      badge.textContent = "⚠ UNVERIFIED LOCAL EDIT";
+      badge.className = "badge badge-sop";
+    } else {
+      badge.textContent = "ℹ DEV / UNSTAMPED";
+      badge.className = "badge badge-heuristic";
+    }
+  }
+
+  function renderPresets() {
+    const bar = $("presetBar");
+    const presets = CARTRIDGE.presets || [];
+    if (!presets.length) {
+      bar.classList.add("hidden");
+      return;
+    }
+    bar.classList.remove("hidden");
+    bar.innerHTML = presets
+      .map((p, i) => `<button type="button" class="chip-btn" data-preset="${i}">✦ ${esc(p.label)}</button>`)
+      .join("");
+  }
+
+  function renderForm() {
+    const form = $("harnessForm");
+    form.innerHTML = (CARTRIDGE.inputs || []).map((f) => {
+      const val = state.values[f.id];
+      const hint = f.hint ? `<span class="field-hint">${esc(f.hint)}</span>` : "";
+
+      if (f.type === "textarea") {
+        return `
+          <div class="field-group">
+            <div class="field-label-row"><label class="field-label" for="inp_${esc(f.id)}">${esc(f.label)}</label>${hint}</div>
+            <textarea class="textarea" id="inp_${esc(f.id)}" data-field="${esc(f.id)}" placeholder="${esc(f.placeholder || "")}">${esc(val)}</textarea>
+          </div>`;
+      }
+      if (f.type === "text" || f.type === "date" || f.type === "number") {
+        return `
+          <div class="field-group">
+            <div class="field-label-row"><label class="field-label" for="inp_${esc(f.id)}">${esc(f.label)}</label>${hint}</div>
+            <input class="input" type="${esc(f.type)}" id="inp_${esc(f.id)}" data-field="${esc(f.id)}" value="${esc(val)}" placeholder="${esc(f.placeholder || "")}">
+          </div>`;
+      }
+      if (f.type === "range") {
+        const min = f.min ?? 1, max = f.max ?? 5, step = f.step ?? 1;
+        const unit = f.unit ? ` ${f.unit}` : "";
+        return `
+          <div class="field-group">
+            <div class="field-label-row">
+              <label class="field-label" for="inp_${esc(f.id)}">${esc(f.label)}</label>
+              <span class="range-readout" id="val_${esc(f.id)}">${esc(val)}${esc(unit)}</span>
+            </div>
+            <input type="range" id="inp_${esc(f.id)}" data-field="${esc(f.id)}" min="${min}" max="${max}" step="${step}" value="${esc(val)}">
+            ${f.hint ? `<span class="field-hint">${esc(f.hint)}</span>` : ""}
+          </div>`;
+      }
+      if (f.type === "select") {
+        const opts = (f.options || []).map((o) =>
+          `<option value="${esc(o.value)}"${String(o.value) === String(val) ? " selected" : ""}>${esc(o.label)}</option>`
+        ).join("");
+        return `
+          <div class="field-group">
+            <div class="field-label-row"><label class="field-label" for="inp_${esc(f.id)}">${esc(f.label)}</label>${hint}</div>
+            <select class="select" id="inp_${esc(f.id)}" data-field="${esc(f.id)}">${opts}</select>
+          </div>`;
+      }
+      if (f.type === "segmented") {
+        const btns = (f.options || []).map((o) =>
+          `<button type="button" class="seg-btn${String(o.value) === String(val) ? " active" : ""}" data-seg-field="${esc(f.id)}" data-seg-val="${esc(o.value)}">${esc(o.label)}</button>`
+        ).join("");
+        return `
+          <div class="field-group">
+            <div class="field-label-row"><span class="field-label">${esc(f.label)}</span>${hint}</div>
+            <div class="seg-group">${btns}</div>
+          </div>`;
+      }
+      if (f.type === "checkbox-group") {
+        const selected = Array.isArray(val) ? val : [];
+        const items = (f.options || []).map((o) => `
+          <label class="check-item">
+            <input type="checkbox" data-chk-group="${esc(f.id)}" value="${esc(o.value)}"${selected.includes(o.value) ? " checked" : ""}>
+            <span>${esc(o.label)}</span>
+          </label>`).join("");
+        return `
+          <div class="field-group">
+            <div class="field-label-row"><span class="field-label">${esc(f.label)}</span>${hint}</div>
+            <div class="check-list">${items}</div>
+          </div>`;
+      }
+      return "";
+    }).join("");
+  }
+
+  function renderPersonaTabs() {
+    const mount = $("personaTabs");
+    mount.innerHTML = personaKeys.map((key) => {
+      const p = CARTRIDGE.personas[key];
+      const active = key === state.persona;
+      return `<button type="button" class="c-tab${active ? " active" : ""}" data-persona="${esc(key)}" aria-selected="${active}">${esc(p.label)}</button>`;
+    }).join("");
+  }
+
+  function renderAllOutputs() {
+    const ev = runDeterministicEngine();
+    const rd = ev.readiness;
+
+    // 1. Readiness card
+    const axesHtml = rd.axes.map((a) => {
+      const pct = Math.round((a.score / 5) * 100);
+      return `
+        <div class="axis-card">
+          <div class="axis-top"><span>${esc(a.label)}</span><b>${a.score.toFixed(1)} / 5</b></div>
+          <div class="bar-track"><div class="bar-fill" style="width:${pct}%"></div></div>
+          <div class="axis-sub">${esc(a.sub || "")}</div>
+        </div>`;
+    }).join("");
+
+    $("readinessMount").innerHTML = `
+      <div class="readiness-hero">
+        <span class="lvl-pill lvl-${rd.level}">Level ${rd.level}/5 &middot; ${esc(rd.levelLabel)}</span>
+        <div class="score-big">${rd.overallScore.toFixed(2)}<small> / 5.0</small></div>
+      </div>
+      ${rd.hardStopReason ? `<div class="hard-stop-box">⛔ [SOP / HARD GATE] ${esc(rd.hardStopReason)}</div>` : ""}
+      <div class="directive-box"><strong>Operational Directive:</strong> ${esc(rd.directive)}</div>
+      <div class="axes-grid">${axesHtml}</div>
+    `;
+
+    // 2. Metrics & Interference Rules
+    $("metricsMount").innerHTML = ev.metrics.map((m) => {
+      const cls = m.epistemic === "SOP" ? "badge-sop" : (m.epistemic === "HEURISTIC" ? "badge-heuristic" : "badge-calc");
+      return `
+        <div class="metric-box">
+          <span class="metric-label">${esc(m.label)}</span>
+          <span class="metric-val">${esc(m.value)}</span>
+          <span class="badge ${cls}">${epistemicTag(m.epistemic || "DETERMINISTIC")}</span>
+        </div>`;
+    }).join("");
+
+    if (ev.interferenceHints.length) {
+      $("rulesMount").innerHTML = ev.interferenceHints.map((h) => {
+        const cls = h.epistemic === "SOP" ? "badge-sop" : (h.epistemic === "DETERMINISTIC" ? "badge-calc" : "badge-heuristic");
+        return `
+          <div class="rule-item sev-${esc(h.severity || "warn")}">
+            <div class="rule-head">
+              <span>${esc(h.id ? `${h.id} · ` : "")}${esc(h.title)}</span>
+              <span class="badge ${cls}">${epistemicTag(h.epistemic || "HEURISTIC")}</span>
+            </div>
+            <div>${esc(h.detail)}</div>
+          </div>`;
+      }).join("");
+    } else {
+      $("rulesMount").innerHTML = `<div class="rule-item sev-ok">✦ ไม่พบสัญญาณปะทะหรือเงื่อนไข Hard-Stop จากข้อมูลปัจจุบัน</div>`;
+    }
+
+    // 3. Inline SVG Visual Slots
+    const slots = CARTRIDGE.svgSlots || [];
+    if (slots.length) {
+      $("svgPanel").classList.remove("hidden");
+      $("svgSlotsMount").innerHTML = slots.map((slot) => `
+        <div class="svg-slot-box">
+          <h3 class="svg-slot-title">${esc(slot.title)}</h3>
+          ${typeof slot.render === "function" ? slot.render(ev.svgData, ev) : ""}
+        </div>`).join("");
+    } else {
+      $("svgPanel").classList.add("hidden");
+    }
+
+    // 4. Context Console + DLP Pre-Copy Redaction Gate
+    const rawPrompt = buildRawPrompt(ev);
+    const dlp = scanAndRedact(rawPrompt, state.autoMask, CARTRIDGE.sensitivePatterns);
+    $("promptPreview").textContent = dlp.text;
+
+    const dlpEl = $("dlpStatus");
+    if (dlp.total > 0) {
+      const detail = Object.entries(dlp.counts).map(([k, v]) => `${k}:${v}`).join(", ");
+      dlpEl.textContent = state.autoMask
+        ? `⚠ Auto-Masked ${dlp.total} รายการ (${detail})`
+        : `⚠ พบข้อมูลอ่อนไหว ${dlp.total} รายการ (${detail}) — ปิด Mask อยู่!`;
+      dlpEl.classList.add("has-redactions");
+    } else {
+      dlpEl.textContent = "✓ ไม่พบข้อมูลอ่อนไหวตามแพทเทิร์น DLP";
+      dlpEl.classList.remove("has-redactions");
+    }
+
+    const len = dlp.text.length;
+    const copilotNote = state.host === "copilot" ? (len <= 2500 ? " · ✓ Copilot Budget" : " · ⚠ >2,500 chars") : "";
+    $("promptCharMeta").textContent = `~${len.toLocaleString("en-US")} chars${copilotNote}`;
+
+    // Anti-Garbage-In signal (domain-agnostic check on primary narrative textarea)
+    const warnBar = $("inputQualityWarn");
+    const warnTxt = $("inputQualityWarnText");
+    const warnBtn = $("btnWarnOpenGuide");
+    if (warnBar && warnTxt) {
+      const primaryTa = (CARTRIDGE.inputs || []).find((f) => f.type === "textarea");
+      if (primaryTa) {
+        const taVal = String(state.values[primaryTa.id] || "").trim();
+        if (taVal.length === 0) {
+          warnTxt.textContent = `⚠ ยังไม่ได้กรอกช่อง "${primaryTa.label}" — AI จะสแกนจุดบอดแฝงได้จำกัด`;
+          warnBar.classList.remove("hidden");
+        } else if (taVal.length < 25) {
+          warnTxt.textContent = `⚠ ช่อง "${primaryTa.label}" ค่อนข้างสั้น (${taVal.length} ตัวอักษร) — ลองเล่าบริบทเพิ่มเพื่อให้ AI จับจุดบอดได้แม่นขึ้น`;
+          warnBar.classList.remove("hidden");
+        } else {
+          warnBar.classList.add("hidden");
+        }
+        if (warnBtn) {
+          warnBtn.classList.toggle("hidden", !(CARTRIDGE.userGuide && typeof CARTRIDGE.userGuide === "object"));
+        }
+      } else {
+        warnBar.classList.add("hidden");
+      }
+    }
+  }
+
+  async function copyToClipboard(text, successMsg) {
+    try {
+      if (navigator.clipboard && navigator.clipboard.writeText) {
+        await navigator.clipboard.writeText(text);
+      } else {
+        const ta = document.createElement("textarea");
+        ta.value = text;
+        ta.style.position = "fixed";
+        ta.style.opacity = "0";
+        document.body.appendChild(ta);
+        ta.select();
+        document.execCommand("copy");
+        ta.remove();
+      }
+      showToast(successMsg);
+    } catch (_) {
+      showToast("ไม่สามารถคัดลอกอัตโนมัติได้ กรุณาเลือกข้อความแล้วกด Ctrl+C");
+    }
+  }
+
+  /* ==========================================================================
+     7. BOOTSTRAP & EVENT WIRING
+     ========================================================================== */
+  function bindEvents() {
+    $("btnTheme").addEventListener("click", () => {
+      state.theme = state.theme === "paper" ? "ink" : "paper";
+      document.documentElement.setAttribute("data-theme", state.theme);
+      $("btnTheme").setAttribute("aria-pressed", String(state.theme === "ink"));
+      $("btnTheme").textContent = state.theme === "ink" ? "◐ Slate-Ink" : "◐ Paper";
+    });
+
+    $("btnPrint").addEventListener("click", () => window.print());
+
+    $("btnClearSession").addEventListener("click", () => {
+      resetValuesToDefaults();
+      renderForm();
+      renderAllOutputs();
+      if ($("verifierInput")) $("verifierInput").value = "";
+      if ($("verifierResult")) {
+        $("verifierResult").innerHTML = "";
+        $("verifierResult").className = "verifier-result hidden";
+      }
+      if ($("btnCopyRepair")) $("btnCopyRepair").classList.add("hidden");
+      showToast("ล้างข้อมูลเซสชันใน RAM เรียบร้อยแล้ว");
+    });
+
+    $("presetBar").addEventListener("click", (e) => {
+      const btn = e.target.closest("[data-preset]");
+      if (!btn) return;
+      const preset = (CARTRIDGE.presets || [])[Number(btn.dataset.preset)];
+      if (!preset || !preset.values) return;
+      resetValuesToDefaults();
+      Object.entries(preset.values).forEach(([k, v]) => {
+        state.values[k] = Array.isArray(v) ? [...v] : v;
+      });
+      renderForm();
+      renderAllOutputs();
+      showToast(`โหลดตัวอย่าง: ${preset.label}`);
+    });
+
+    $("harnessForm").addEventListener("input", (e) => {
+      const target = e.target;
+      if (target.dataset.field) {
+        const id = target.dataset.field;
+        const field = (CARTRIDGE.inputs || []).find((f) => f.id === id);
+        if (field && field.type === "range") {
+          state.values[id] = Number(target.value);
+          const readout = $("val_" + id);
+          if (readout) readout.textContent = `${target.value}${field.unit ? " " + field.unit : ""}`;
+        } else if (field && field.type === "number") {
+          const raw = String(target.value ?? "").trim();
+          state.values[id] = raw === "" ? "" : (Number.isFinite(Number(raw)) ? Number(raw) : "");
+        } else {
+          state.values[id] = target.value;
+        }
+        renderAllOutputs();
+      }
+    });
+
+    $("harnessForm").addEventListener("change", (e) => {
+      const target = e.target;
+      if (target.dataset.chkGroup) {
+        const id = target.dataset.chkGroup;
+        const checked = [...$("harnessForm").querySelectorAll(`input[data-chk-group="${id}"]:checked`)].map((n) => n.value);
+        state.values[id] = checked;
+        renderAllOutputs();
+      } else if (target.dataset.field && target.tagName === "SELECT") {
+        state.values[target.dataset.field] = target.value;
+        renderAllOutputs();
+      }
+    });
+
+    $("harnessForm").addEventListener("click", (e) => {
+      const btn = e.target.closest("[data-seg-field]");
+      if (!btn) return;
+      const id = btn.dataset.segField;
+      const val = btn.dataset.segVal;
+      const field = (CARTRIDGE.inputs || []).find((f) => f.id === id);
+      state.values[id] = field && field.numeric ? Number(val) : val;
+      $("harnessForm").querySelectorAll(`[data-seg-field="${id}"]`).forEach((b) => {
+        b.classList.toggle("active", b === btn);
+      });
+      renderAllOutputs();
+    });
+
+    $("personaTabs").addEventListener("click", (e) => {
+      const btn = e.target.closest("[data-persona]");
+      if (!btn) return;
+      state.persona = btn.dataset.persona;
+      renderPersonaTabs();
+      renderAllOutputs();
+    });
+
+    $("hostTabs").addEventListener("click", (e) => {
+      const btn = e.target.closest("[data-host]");
+      if (!btn) return;
+      state.host = btn.dataset.host;
+      $("hostTabs").querySelectorAll("[data-host]").forEach((b) => {
+        const active = b === btn;
+        b.classList.toggle("active", active);
+        b.setAttribute("aria-pressed", String(active));
+      });
+      renderAllOutputs();
+    });
+
+    $("chkAutoMask").addEventListener("change", (e) => {
+      state.autoMask = Boolean(e.target.checked);
+      renderAllOutputs();
+    });
+
+    $("btnCopyPrompt").addEventListener("click", () => {
+      copyToClipboard($("promptPreview").textContent, "คัดลอก Prompt สำหรับ AI แล้ว!");
+    });
+
+    $("btnCopySteward").addEventListener("click", () => {
+      if (!state.lastEval) return;
+      const rawPrompt = buildRawPrompt(state.lastEval);
+      const dlp = scanAndRedact(rawPrompt, state.autoMask, CARTRIDGE.sensitivePatterns);
+      const md = buildStewardMarkdown(state.lastEval, dlp);
+      copyToClipboard(md, "คัดลอก Steward Log (.md) สำหรับ living-context-steward แล้ว!");
+    });
+
+    let lastRepairPrompt = "";
+    const btnRunVerify = $("btnRunVerify");
+    const btnCopyRepair = $("btnCopyRepair");
+    const btnClearVerify = $("btnClearVerify");
+    const verifierInput = $("verifierInput");
+    const verifierResult = $("verifierResult");
+
+    if (btnRunVerify && verifierInput && verifierResult) {
+      btnRunVerify.addEventListener("click", () => {
+        const res = window.HARNESS_VERIFIER.validate(verifierInput.value, state.lastEval, state.values);
+        lastRepairPrompt = res.repairPrompt || "";
+        if (res.ok) {
+          verifierResult.className = "verifier-result v-pass";
+          verifierResult.innerHTML = "<strong>✓ PASS (Mechanical Check)</strong> — ครบโครงสร้าง Frame/Warn/Yield, ไม่พบคำต้องห้าม และผ่านกฎตรวจของตลับ (กรุณาให้มนุษย์ตรวจความถูกต้องเชิงเนื้อหาขั้นสุดท้ายเสมอ)";
+          if (btnCopyRepair) btnCopyRepair.classList.add("hidden");
+        } else {
+          verifierResult.className = "verifier-result v-fail";
+          const items = res.violations.map((v) => `<li>${esc(v)}</li>`).join("");
+          verifierResult.innerHTML = `<strong>⚠ พบ ${res.violations.length} ประเด็นที่ยังไม่ครบตามสัญญา:</strong><ul>${items}</ul>`;
+          if (btnCopyRepair) btnCopyRepair.classList.remove("hidden");
+        }
+      });
+    }
+    if (btnCopyRepair) {
+      btnCopyRepair.addEventListener("click", () => {
+        if (!lastRepairPrompt) return;
+        copyToClipboard(lastRepairPrompt, "คัดลอก Repair Prompt กลับไปให้ AI แก้ไขแล้ว!");
+      });
+    }
+    if (btnClearVerify && verifierInput && verifierResult) {
+      btnClearVerify.addEventListener("click", () => {
+        verifierInput.value = "";
+        verifierResult.innerHTML = "";
+        verifierResult.className = "verifier-result hidden";
+        lastRepairPrompt = "";
+        if (btnCopyRepair) btnCopyRepair.classList.add("hidden");
+      });
+    }
+
+    const openGuide = () => {
+      const modal = $("guideModal");
+      if (modal) modal.classList.remove("hidden");
+    };
+    const closeGuide = () => {
+      const modal = $("guideModal");
+      if (modal) modal.classList.add("hidden");
+    };
+
+    const btnGuide = $("btnUserGuide");
+    if (btnGuide) btnGuide.addEventListener("click", openGuide);
+    const btnWarnGuide = $("btnWarnOpenGuide");
+    if (btnWarnGuide) btnWarnGuide.addEventListener("click", openGuide);
+    const btnClose = $("btnCloseGuide");
+    if (btnClose) btnClose.addEventListener("click", closeGuide);
+    const btnCloseBottom = $("btnCloseGuideBottom");
+    if (btnCloseBottom) btnCloseBottom.addEventListener("click", closeGuide);
+    const modal = $("guideModal");
+    if (modal) {
+      modal.addEventListener("click", (e) => {
+        if (e.target === modal) closeGuide();
+      });
+    }
+    if (typeof window.addEventListener === "function") {
+      window.addEventListener("keydown", (e) => {
+        if (e && e.key === "Escape") closeGuide();
+      });
+    }
+  }
+
+  function renderUserGuide() {
+    const guide = CARTRIDGE.userGuide;
+    const btn = $("btnUserGuide");
+    const modal = $("guideModal");
+    if (!btn || !modal) return;
+    if (!guide || typeof guide !== "object") {
+      btn.classList.add("hidden");
+      return;
+    }
+
+    btn.textContent = guide.buttonLabel || "📖 คู่มือวิธีใช้";
+    btn.classList.remove("hidden");
+    if ($("guideModalTitle")) $("guideModalTitle").textContent = guide.title || "คู่มือวิธีใช้";
+    if ($("guideModalSub")) $("guideModalSub").textContent = guide.subtitle || "";
+    if ($("guideModalFooterNote")) $("guideModalFooterNote").textContent = guide.footerNote || "";
+
+    const parts = [];
+    if (guide.corePrinciple) {
+      parts.push(`<div class="guide-core-box"><strong>หลักการสำคัญ:</strong> ${esc(guide.corePrinciple)}</div>`);
+    }
+
+    (guide.sections || []).forEach((sec) => {
+      if (!sec) return;
+      const inner = [];
+      if (sec.heading) inner.push(`<h3>${esc(sec.heading)}</h3>`);
+      if (sec.lead) inner.push(`<p class="guide-lead">${esc(sec.lead)}</p>`);
+      if (sec.table && Array.isArray(sec.table.headers) && Array.isArray(sec.table.rows)) {
+        const ths = sec.table.headers.map((h) => `<th>${esc(h)}</th>`).join("");
+        const trs = sec.table.rows
+          .map((row) => `<tr>${(row || []).map((cell) => `<td>${esc(cell)}</td>`).join("")}</tr>`)
+          .join("");
+        inner.push(`<div class="guide-table-wrap"><table class="guide-table"><thead><tr>${ths}</tr></thead><tbody>${trs}</tbody></table></div>`);
+      }
+      if (Array.isArray(sec.items) && sec.items.length) {
+        const tag = sec.ordered ? "ol" : "ul";
+        const lis = sec.items.map((item) => {
+          if (typeof item === "string") return `<li>${esc(item)}</li>`;
+          const lbl = item.label ? `<strong>${esc(item.label)}:</strong> ` : "";
+          return `<li>${lbl}${esc(item.text || "")}</li>`;
+        }).join("");
+        inner.push(`<${tag} class="guide-list">${lis}</${tag}>`);
+      }
+      if (sec.callout && sec.callout.text) {
+        const tone = sec.callout.tone ? ` tone-${esc(sec.callout.tone)}` : "";
+        const lbl = sec.callout.label ? `<strong>${esc(sec.callout.label)}:</strong> ` : "";
+        inner.push(`<div class="guide-callout${tone}">${lbl}${esc(sec.callout.text)}</div>`);
+      }
+      parts.push(`<section class="guide-section">${inner.join("")}</section>`);
+    });
+
+    if ($("guideModalBody")) $("guideModalBody").innerHTML = parts.join("");
+  }
+
+  // Expose pure test helpers for headless verification without touching DOM internals
+  window.__HARNESS_KERNEL__ = {
+    sha256Hex,
+    scanAndRedact,
+    runDeterministicEngine,
+    buildRawPrompt,
+    buildStewardMarkdown,
+    getState: () => state
+  };
+
+  resetValuesToDefaults();
+  renderStaticShellMeta();
+  renderUserGuide();
+  renderPresets();
+  renderForm();
+  renderPersonaTabs();
+  renderAllOutputs();
+  bindEvents();
+})();
+  </script>
+</body>
+</html>
