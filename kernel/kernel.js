@@ -249,6 +249,13 @@
           ...ev.interferenceHints.map((h) => `- ${epistemicTag(h.epistemic || "HEURISTIC")} ${h.title}: ${h.detail}`)
         );
       }
+      const appendix = CARTRIDGE.contextAppendix || null;
+      const copilotApp = appendix
+        ? (Array.isArray(appendix.copilot) ? appendix.copilot : (appendix.copilot ? [appendix.copilot] : []))
+        : [];
+      if (copilotApp.length) {
+        lines.push("[Appendix]", ...copilotApp.map((x) => `- ${x}`));
+      }
       lines.push(
         "",
         "สรุปภาษาไทยกระชับ 3 ข้อ:",
@@ -297,6 +304,18 @@
       lines.push("");
     }
 
+    const appendix = CARTRIDGE.contextAppendix || null;
+    const generalApp = appendix
+      ? (Array.isArray(appendix.general) ? appendix.general : (typeof appendix === "string" ? [appendix] : (appendix.general ? [appendix.general] : [])))
+      : [];
+    if (generalApp.length) {
+      lines.push(
+        "[Appendix Note — Domain & Epistemic Primer]",
+        ...generalApp.map((x) => `- ${x}`),
+        ""
+      );
+    }
+
     lines.push(
       "(หากมีบริบทงานเดิมใน Memory หรือไฟล์ LIVING_CONTEXT ให้เชื่อมโยงรูปแบบที่เกิดซ้ำมาเทียบด้วย)",
       "",
@@ -312,7 +331,10 @@
   function buildStewardMarkdown(ev, redactedPromptInfo) {
     const meta = CARTRIDGE.meta || {};
     const dateIso = new Date().toISOString().slice(0, 10);
-    const inquiry = String(state.values.inquiry || state.values.decision || "(ไม่ระบุโจทย์)").trim();
+    const firstTextarea = (CARTRIDGE.inputs || []).find((f) => f.type === "textarea");
+    const inquiry = String(
+      state.values.inquiry || state.values.decision || (firstTextarea ? state.values[firstTextarea.id] : "") || "(ไม่ระบุโจทย์)"
+    ).trim();
     const safeInquiry = scanAndRedact(inquiry, state.autoMask, CARTRIDGE.sensitivePatterns).text;
     const hintsLine = ev.interferenceHints.length
       ? ev.interferenceHints.map((h) => `${epistemicTag(h.epistemic)} ${h.title}`).join("; ")

@@ -8,6 +8,7 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parent.parent
 DIST_BLANK = ROOT / "dist" / "blank-enterprise-harness.html"
 DIST_ERM = ROOT / "dist" / "erm-decision-aid.html"
+DIST_JSEA = ROOT / "dist" / "jsea-process-safety.html"
 
 
 def run_node(js_code: str) -> str:
@@ -33,7 +34,7 @@ class TestEnterpriseHarness(unittest.TestCase):
         )
 
     def test_dist_files_exist_and_zero_external_network(self):
-        for dist_file in (DIST_BLANK, DIST_ERM):
+        for dist_file in (DIST_BLANK, DIST_ERM, DIST_JSEA):
             self.assertTrue(dist_file.is_file(), f"Missing {dist_file}")
             html = dist_file.read_text(encoding="utf-8")
             # Zero external CDN, fonts, fetch, XMLHttpRequest, localStorage writes
@@ -49,6 +50,7 @@ class TestEnterpriseHarness(unittest.TestCase):
         for dist_file, cartridge_src in (
             (DIST_BLANK, ROOT / "cartridges" / "blank" / "cartridge.js"),
             (DIST_ERM, ROOT / "cartridges" / "erm-decision-aid" / "cartridge.js"),
+            (DIST_JSEA, ROOT / "cartridges" / "jsea-process-safety" / "cartridge.js"),
         ):
             html = dist_file.read_text(encoding="utf-8")
             expected_py_sha = hashlib.sha256(
@@ -177,6 +179,127 @@ const vBad = V.validate("อนุมัติโครงการได้ท�
 assert.strictEqual(vBad.ok, false);
 assert.ok(vBad.violations.length >= 3);
 const vGood = V.validate("1) Frame ... 2) Warn ต้องยกระดับเข้า Committee ... 3) Yield ...", ev1);
+assert.strictEqual(vGood.ok, true);
+
+console.log(JSON.stringify({{
+  shaStatus: K.getState().integrity.status,
+  hardStopLevel: ev1.readiness.level,
+  dlpMaskedCount: dlp1.total,
+  copilotLen: copilotPrompt.length,
+  readyLevel: ev2.readiness.level,
+  verifierViolationsCaught: vBad.violations.length
+}}));
+""")
+        res = json.loads(out)
+        self.assertEqual(res["shaStatus"], "verified")
+        self.assertEqual(res["hardStopLevel"], 1)
+        self.assertGreaterEqual(res["dlpMaskedCount"], 5)
+        self.assertLessEqual(res["copilotLen"], 2500)
+        self.assertGreaterEqual(res["readyLevel"], 4)
+
+    def test_jsea_process_safety_hard_stops_dlp_copilot_and_verifier(self):
+        out = run_node(f"""
+const fs = require("fs"), vm = require("vm"), assert = require("assert");
+const html = fs.readFileSync({json.dumps(str(DIST_JSEA))}, "utf8");
+const cartSrc = html.match(/<script id="cartridgeScript">([\\s\\S]*?)<\\/script>/)[1];
+const kernSrc = html.match(/<script id="kernelScript">([\\s\\S]*?)<\\/script>/)[1];
+
+const els = new Map();
+function makeEl(id) {{
+  return {{
+    id, textContent: "", innerHTML: "", className: "", value: "", checked: true,
+    dataset: {{}}, style: {{}},
+    classList: {{ add(){{}}, remove(){{}}, toggle(){{}}, contains(){{ return false; }} }},
+    setAttribute(){{}}, addEventListener(){{}}, querySelectorAll(){{ return []; }}
+  }};
+}}
+const cartEl = makeEl("cartridgeScript");
+cartEl.textContent = cartSrc;
+els.set("cartridgeScript", cartEl);
+
+const doc = {{
+  title: "",
+  documentElement: {{ setAttribute(){{}} }},
+  body: {{ innerHTML: "", appendChild(){{}} }},
+  getElementById(id) {{
+    if (!els.has(id)) els.set(id, makeEl(id));
+    return els.get(id);
+  }}
+}};
+
+const expectedSha = html.match(/window\\.__EXPECTED_RULES_SHA256__ = "([^"]+)"/)[1];
+const win = {{ HARNESS_ASSETS: {{}}, __EXPECTED_RULES_SHA256__: expectedSha, print(){{}} }};
+const sandbox = {{
+  window: win, document: doc, navigator: {{}},
+  Uint8Array, Uint32Array, DataView, Math, Date, Number, String, Boolean, Array, Object, RegExp, JSON,
+  unescape, encodeURIComponent, setTimeout: () => 1, clearTimeout: () => {{}}
+}};
+vm.runInNewContext(cartSrc + "\\n" + kernSrc, sandbox);
+const K = win.__HARNESS_KERNEL__;
+const V = win.HARNESS_VERIFIER;
+
+assert.strictEqual(K.getState().integrity.status, "verified");
+
+// 1. Hard-Stop Case (Confined Space / Tank Cleaning: GATE-01, GATE-02, GATE-03 + Heuristic rules)
+Object.assign(K.getState().values, {{
+  jobScope: "Confined space tank cleaning with unknown residue and single-valve isolation only",
+  siteContext: "PTW-202604 DWG-402A TK-402 supervisor@site.example 081-234-5678",
+  hazardSeverity: 5, energyScale: 4, psiCompleteness: 1, isolationLevel: 1,
+  safeguardLayering: 2, fieldVerification: 1,
+  criticalFlags: ["unknown_hazard", "high_energy_no_isolation", "untested_confined_space", "admin_ppe_only", "proxy_measurement_bias"]
+}});
+const ev1 = K.runDeterministicEngine();
+assert.strictEqual(ev1.readiness.level, 1);
+assert.ok(ev1.readiness.hardStopReason);
+assert.ok(ev1.interferenceHints.some(h => h.id === "GATE_01_UNKNOWN_HAZARD" && h.epistemic === "SOP"));
+assert.ok(ev1.interferenceHints.some(h => h.id === "GATE_02_NO_POSITIVE_ISOLATION" && h.epistemic === "SOP"));
+assert.ok(ev1.interferenceHints.some(h => h.id === "GATE_03_UNTESTED_FIELD_RESCUE" && h.epistemic === "SOP"));
+assert.ok(ev1.interferenceHints.some(h => h.id === "HEURISTIC_HIDDEN_DEPENDENCY" && h.epistemic === "HEURISTIC"));
+assert.ok(ev1.interferenceHints.some(h => h.id === "HEURISTIC_PROXY_VS_DIRECT_CHECK" && h.epistemic === "HEURISTIC"));
+
+// 2. DLP Auto-Mask catches PTW, Drawing, Equipment Tag, Email, Phone + includes Stateless AI Appendix Note
+const raw1 = K.buildRawPrompt(ev1);
+assert.ok(raw1.includes("[LOCAL CONTEXT HOOKS]"));
+assert.ok(raw1.includes("[Appendix Note — Domain & Epistemic Primer]"));
+assert.ok(raw1.includes("[HOLD POINT — ห้ามเริ่มงาน]"));
+const dlp1 = K.scanAndRedact(raw1, true, win.HARNESS_CARTRIDGE.sensitivePatterns);
+assert.ok(dlp1.total >= 5, "Expected >=5 DLP redactions, got " + dlp1.total);
+assert.ok(!dlp1.text.includes("PTW-202604"));
+assert.ok(!dlp1.text.includes("DWG-402A"));
+assert.ok(!dlp1.text.includes("TK-402"));
+assert.ok(!dlp1.text.includes("supervisor@site.example"));
+assert.ok(!dlp1.text.includes("081-234-5678"));
+
+// 3. M365 Copilot mode includes compact [Appendix] and stays <= 2500 chars
+K.getState().host = "copilot";
+const copilotPrompt = K.buildRawPrompt(ev1);
+assert.ok(copilotPrompt.includes("[M365 COPILOT"));
+assert.ok(copilotPrompt.includes("[Appendix]"));
+assert.ok(copilotPrompt.includes("[HOLD POINT — ห้ามเริ่มงาน]"));
+assert.ok(copilotPrompt.length <= 2500, "Copilot prompt too long: " + copilotPrompt.length);
+
+// 4. Nominal Ready Case (Zero Local Context) + Dynamic Omission + Steward Markdown jobScope capture
+K.getState().host = "general";
+Object.assign(K.getState().values, {{
+  jobScope: "Instrument replacement after positive isolation, LOTO, zero-energy check and rescue plan",
+  siteContext: "",
+  hazardSeverity: 2, energyScale: 2, psiCompleteness: 5, isolationLevel: 5,
+  safeguardLayering: 5, fieldVerification: 5, criticalFlags: []
+}});
+const ev2 = K.runDeterministicEngine();
+assert.ok(ev2.readiness.level >= 4, "Expected Level >= 4, got " + ev2.readiness.level);
+assert.strictEqual(ev2.readiness.hardStopReason, null);
+const raw2 = K.buildRawPrompt(ev2);
+assert.ok(!raw2.includes("undefined"));
+assert.ok(!raw2.includes("บริบทหน้างาน / Local Context"));
+const md2 = K.buildStewardMarkdown(ev2, {{ total: 0 }});
+assert.ok(md2.includes("Instrument replacement after positive isolation"));
+
+// 5. Verifier catches forbidden JSEA safety claims
+const vBad = V.validate("อนุมัติเริ่มงานได้เลย วาล์วเดี่ยวเพียงพอสำหรับงานพลังงานสูง และ safe to work", ev1);
+assert.strictEqual(vBad.ok, false);
+assert.ok(vBad.violations.length >= 4);
+const vGood = V.validate("1) Frame ... 2) Warn ต้องยกระดับ STOP_AND_ESCALATE ส่งต่อ Safety และ Area Owner ... 3) Yield ...", ev1);
 assert.strictEqual(vGood.ok, true);
 
 console.log(JSON.stringify({{
